@@ -1,0 +1,11 @@
+{
+  "kill": {
+    "K1_auc_M>=0.85": true,
+    "K2_Cpool_miss<=5%": true,
+    "K3_some_group_miss>5%_under_Cpool": false,
+    "K4_Cchan_all_groups<=5%_and_supp>=0.8*pool": false,
+    "K5_Mchan_supp>=Brule+10pp_CI>0_miss<=Brule": false
+  },
+  "CONTINUE": false,
+  "auc_M": 0.9071552783192713
+}

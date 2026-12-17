@@ -1,0 +1,7 @@
+{
+  "n_events": 1610,
+  "median_abs_diff_bpm": 0.5090285791736093,
+  "frac_within_10bpm": 0.8068322981366459,
+  "criteria": "median <= 5 bpm AND frac_within_10 >= 0.60",
+  "PASS": true
+}

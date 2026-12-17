@@ -1,0 +1,17 @@
+{
+  "t_cert": 0.14474277991844986,
+  "t_match": 0.3582283039118107,
+  "brule_alarm_miss_cal": 0.07653061224489796,
+  "n_cal_records": 610,
+  "n_cal_true_records": 211,
+  "max_misses_allowed": 5,
+  "M_cfg": "{'learning_rate': 0.05, 'max_leaf_nodes': 31, 'max_iter': 300}",
+  "M_inner_cv_auc": 0.9039364318567008,
+  "C1_cfg": {
+    "w": 64,
+    "lr": 0.0003
+  },
+  "C1_inner_val_auc": 0.8850889513108614,
+  "C1_epochs": 24,
+  "cal_auc_E": 0.9447006310280058
+}

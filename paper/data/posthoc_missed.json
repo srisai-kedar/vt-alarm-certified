@@ -1,0 +1,58 @@
+{
+ "v596s": {
+  "names": [
+   "II",
+   "V",
+   "ABP",
+   "RESP"
+  ],
+  "seconds": 30.0,
+  "II_peaks_last10s": 17,
+  "II_rate_bpm_last10s": 102.0,
+  "V_peaks_last10s": 20,
+  "V_rate_bpm_last10s": 120.0,
+  "pulse_channel": "ABP",
+  "all_names": [
+   "II",
+   "V",
+   "ABP",
+   "RESP"
+  ],
+  "ABP_pulses_last10s": 20,
+  "ABP_rate_bpm_last10s": 120.0,
+  "ABP_sys_median_last10s": 119.0,
+  "ABP_min_max_last10s": [
+   54.0,
+   122.0
+  ],
+  "ABP_median_first20s": 66.0,
+  "ABP_median_last10s": 71.0
+ },
+ "v159l": {
+  "names": [
+   "II",
+   "V",
+   "PLETH"
+  ],
+  "seconds": 30.0,
+  "II_peaks_last10s": 16,
+  "II_rate_bpm_last10s": 96.0,
+  "V_peaks_last10s": 16,
+  "V_rate_bpm_last10s": 96.0,
+  "pulse_channel": "PLETH",
+  "all_names": [
+   "II",
+   "V",
+   "PLETH"
+  ],
+  "ABP_pulses_last10s": 16,
+  "ABP_rate_bpm_last10s": 96.0,
+  "ABP_sys_median_last10s": 1.0,
+  "ABP_min_max_last10s": [
+   0.0,
+   1.0
+  ],
+  "ABP_median_first20s": 0.0,
+  "ABP_median_last10s": 0.0
+ }
+}

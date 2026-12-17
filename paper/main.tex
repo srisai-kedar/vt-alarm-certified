@@ -1,0 +1,156 @@
+\documentclass[letterpaper, 10pt, conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\input{numbers.tex}
+
+\title{Certified Suppression of False Ventricular Tachycardia Alarms:\\ A Pre-Registered External Test}
+
+\makeatletter
+\newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
+\makeatother
+\author{\IEEEauthorblockN{Srisai Kedar Kondavalasa}
+\IEEEauthorblockA{\textit{Department of Computer Science \& Engineering}\\
+Symbiosis Institute of Technology\\
+Hyderabad Campus\\
+Symbiosis International (Deemed University)\\
+Pune, India\\
+srisaikedar@gmail.com}
+\and
+\IEEEauthorblockN{Aashrita Das}
+\IEEEauthorblockA{\textit{Department of Computer Science \& Engineering}\\
+Symbiosis Institute of Technology\\
+Hyderabad Campus\\
+Symbiosis International (Deemed University)\\
+Pune, India\\
+aashritadas1@gmail.com}
+\linebreakand
+\IEEEauthorblockN{Mallellu Sai Prashanth\textsuperscript{*}}
+\IEEEauthorblockA{\textit{Department of Computer Science \& Engineering}\\
+Symbiosis Institute of Technology\\
+Hyderabad Campus\\
+Symbiosis International (Deemed University)\\
+Pune, India\\
+saiprashanth08@ieee.org}
+\and
+\IEEEauthorblockN{Rajanikanth Aluvalu}
+\IEEEauthorblockA{\textit{Department of Computer Science \& Engineering}\\
+Symbiosis Institute of Technology\\
+Hyderabad Campus\\
+Symbiosis International (Deemed University)\\
+Pune, India\\
+rajanikanth.aluvalu@ieee.org}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Most ventricular tachycardia (VT) alarms in intensive care are false, but a filter that silences a true VT alarm can delay treatment of a lethal rhythm. A filter therefore needs a stated limit on how many true alarms it may silence, and that limit matters only if it holds at other sites. We trained a VT alarm classifier on the VTaC database and set its threshold so that, with 95\% confidence, at most 5\% of VTaC patient records with a true alarm would have one silenced. After registering the analysis plan, we applied the frozen model once to all \V{A_alarms} VT alarms of the PhysioNet/CinC Challenge 2015 training set, a separate multi-hospital collection. The filter silenced \V{A_p1_k} of \V{A_p1_n} true alarms (\V{A_p1_miss_pct}\%; one-sided 95\% upper bound \V{A_p1_upper1}\%), so no violation of the 5\% limit was detected, although the test could not rule out a true miss rate above 5\%. It suppressed \V{A_s1_pct}\% of false alarms. A second threshold, set on VTaC to match the miss rate of the 2015 Challenge winner, silenced \V{A_s2_missE}\% of true external alarms. On these data, which the rule-based winner had been developed on, that method beat our model at equal miss rate. On the held-out VTaC test split the certified filter silenced \V{B_p1_miss_pct}\% of true-alarm records and suppressed \V{B_s1_pct}\% of false alarms.
+\end{abstract}
+
+\section{Introduction}
+Bedside monitors raise far more arrhythmia alarms than clinicians can act on. In 31 days of recordings from five intensive care units, 88.8\% of 12,671 annotated arrhythmia alarms were false positives \cite{drew2014}. VT alarms are hard to filter: their false triggers (motion, lead faults, noise) resemble the real rhythm, and a missed true VT can be fatal \cite{clifford2015,clifford2016}. An algorithm that silences VT alarms trades fewer false alarms against missed true ones, and the missed true alarms matter more.
+
+Two lines of work address this. Rule-based methods check ECG signal quality and compare the ECG with pulsatile channels such as arterial blood pressure (ABP) and photoplethysmography (PPG); a systematic review of 69 studies found that most computational work on ICU alarm fatigue targets technically false alarms of this kind \cite{chromik2022,clifford2016}. The real-time winner of the 2015 PhysioNet/CinC Challenge, by Plesinger et al., is a rule-based method \cite{plesinger2016}. Learned classifiers trained on VTaC, which holds over 5,000 expert-labelled VT alarms \cite{lehman2023}, reach AUROC near 0.95 \cite{lehman2023,syed2026}, and newer networks report further gains \cite{papastathopoulos2026,wu2026}. These methods are reported at one operating point chosen on the development data, and none states how many true alarms it will silence elsewhere.
+
+Distribution-free calibration can give such a statement. Using a held-out calibration set, one picks a threshold so that an error rate stays below a budget with known confidence \cite{bates2021,angelopoulos2023}. Syed and Yasaei applied this to VTaC and certified that, among suppressed alarms, the share of true alarms stays below 5\%, assuming independent alarms \cite{syed2026}. They evaluated it on VTaC only. The guarantee assumes that calibration and deployment data are exchangeable, and a move to another site, with other monitors, patients and annotators, may break that. To our knowledge, no certified alarm filter has been tested on another collection without retraining. Wu et al.\ pre-trained on unlabelled VTaC alarms and then fine-tuned on labelled 2015 alarms \cite{wu2026}, which answers a different question.
+
+Our contributions are:
+(i) a filter certified on the record-level miss rate, so that several alarms from one patient record are not treated as independent;
+(ii) a pre-registered, single-run test of the certificate on all VT alarms of the 2015 Challenge training set, without retraining, and on the held-out VTaC test split;
+(iii) a paired comparison with the original code of the 2015 winner, shown to reproduce that entry's own outputs on the 2015 training set exactly; and
+(iv) a full account of what failed, including a pilot that missed its kill rule and a secondary endpoint that was not met.
+
+\section{Methods}
+\subsection{Data}
+Development data were the official train and validation splits of VTaC v1.0 \cite{lehman2023,vtacdata}: \V{dev_events} alarms (\V{dev_true} true, \V{dev_false} false) from \V{dev_records} patient waveform records, 250\,Hz, with two or more ECG leads and, where recorded, PPG and ABP. We use the record as the patient-level unit (VTaC does not state whether one patient can have several records); in set B a record holds up to \V{x_B_alarms_per_rec_max} alarms. VTaC comes from three US hospitals \cite{vtacdata}. Set A was every VT alarm in the Challenge 2015 training set \cite{clifford2015,pollard2026}: \V{A_alarms} alarms (\V{A_true_alarms} true, \V{A_false_alarms} false), one per record, from four hospitals in the USA and Europe and three monitor makers \cite{clifford2015}. The VTaC authors state that their data do not overlap with the 2015 Challenge data \cite{lehman2023}; whether hospitals overlap is not reported. Set A has no patient identifiers, and one patient may contribute up to three VT alarms \cite{clifford2015}. Labels came from at least two annotators with a two-thirds majority in set A \cite{clifford2015}, and in VTaC from at least two annotators, with disagreements adjudicated and unresolved alarms removed \cite{vtacdata}. Set B was the official VTaC test split: \V{B_alarms} alarms (\V{B_true_alarms} true) from \V{B_records} records of patients not in the development data. We used only the signal before alarm onset, as in the real-time event of the 2015 Challenge. All data are retrospective recordings replayed offline; nothing was run on a live monitor.
+
+\subsection{Detector}
+The score E is the mean of two predicted probabilities. M is a histogram gradient-boosting classifier \cite{pedregosa2011} on hand-crafted features of the last 16\,s: for two ECG leads (II, else the first usable lead, plus the other lead with the best detector agreement), beat detections from two QRS detectors and their agreement, heart rate, fastest four-beat rate, a QRS width proxy, beat regularity and spectral measures; for ABP and PPG, pulse rate, amplitude change and time since the last pulse \cite{zong2003}; ECG--pulse rate agreement; and channel flags. Missing features stay missing, which the classifier handles natively. Its learning rate (0.05), leaf count (31) and number of iterations (300) were chosen from 8 settings by 3-fold record-grouped cross-validation. C1 is a fully convolutional network \cite{wang2017} (three convolution blocks with 64, 128 and 64 filters, then global average pooling) on the last 10\,s of raw ECG, PPG and ABP at 125\,Hz, with a mask channel for each missing signal, trained with AdamW and early stopping on 15\% of the fit records; its width and learning rate (3$\times10^{-4}$) were chosen from 4 settings. Both models were trained only on the fit records. A pre-registered check, run before any model, confirmed the feature code: on \V{gate_n} alarms with ABP, using the 14\,s before the analysis window, the median absolute difference between ECG and ABP pulse rates was \V{gate_median_bpm}\,bpm and \V{gate_within10_pct}\% were within 10\,bpm (criteria: $\le$5\,bpm and $\ge$60\%).
+
+\subsection{Certification}
+The development records were split at random (seed 20261215) into fit (70\%) and calibration (30\%; \V{cal_records} records, \V{cal_true_records} with a true alarm) sets. An alarm is suppressed when $E<t$. For each calibration record $r$ with a true alarm let $m_r$ be its lowest true-alarm score; $r$ is missed at $t$ if $m_r<t$, and $k(t)=\#\{r: m_r<t\}$ out of $n=\V{cal_true_records}$. Let $R(t)$ be the probability that a new record, exchangeable with the calibration records, is missed. Because $k(t)$ is monotone in $t$, choosing the largest $t$ whose one-sided 95\% Clopper--Pearson upper bound \cite{clopper1934} on $k(t)/n$ is at most 5\% gives $R(t)\le 5\%$ with probability at least 0.95 over the calibration draw, for the fitted model \cite{bates2021}. This allowed up to \V{cal_max_misses} missed records and gave $t_{cert}=\V{t_cert}$. Records from another collection need not be exchangeable with VTaC, and that case is what this study tests. A second threshold, $t_{match}=\V{t_match}$, made E silence the same share of calibration true alarms as the rule-based method (\V{brule_cal_miss_pct}\%). $t_{cert}$ is set at record level; $t_{match}$, like Fig.~\ref{fig:thr}, works at alarm level. Neither threshold was changed afterwards.
+
+\subsection{Rule-based comparator}
+We ran the published code of the 2015 real-time winner \cite{plesinger2016} in GNU Octave with its algorithm files unchanged, plus two shims: a data reader, and a peak finder with MATLAB's default behaviour (Octave's default drops low peaks). On set A our run matched the entry's own published outputs for all \V{x_port_agree} of \V{x_port_n} VT alarms. Set A is the public training set on which this entry was developed, so it is not external for the rule-based method. The code looks for VT only in the first two channels, which suits the 2015 layout; VTaC records often list leads II, aVR and V, so VTaC records were passed in the 2015 layout (two ECG leads, then PPG and ABP). On the VTaC test split this gave sensitivity \V{B_brule_tpr} and specificity \V{B_brule_tnr}, against 0.942 and 0.629 reported by the VTaC authors \cite{lehman2023}, and \V{B_brule_orig_tpr} and \V{B_brule_orig_tnr} with the original channel order. Amendment A12 of our log specified that the stronger version on development data would be used; neither dominated (higher sensitivity, lower specificity), and we chose the 2015 layout because it removes a known format mismatch, after both versions had been run on the test split.
+
+\subsection{Pre-registration and endpoints}
+The plan (OSF Preregistration, osf.io/tdq7j) was submitted before the 2015 data were downloaded and was pending OSF approval when they were. Its text gives both thresholds in full and 8-character prefixes of the SHA-256 hashes of the model and code files. OSF's file upload failed for the draft, so no files are attached, although the registered text says they are. The files and full hashes are released with the code. Before registration, set B had been used only to check the rule-based code, never to score our models. The primary endpoint P1 was the share of true alarms silenced at $t_{cert}$ in set A, with an exact binomial test of $H_0$: miss rate $\le 5\%$; the certificate counts as violated if $H_0$ is rejected at $\alpha=0.05$ (9 or more misses with $n=\V{A_p1_n}$), and as demonstrated if the one-sided 95\% upper bound is at most 5\%. Set A has one alarm per record and no patient identifiers, so P1 is alarm-level while the certificate is record-level. If a patient contributes several alarms, a missed patient counts as one of several alarms, so P1 is lenient toward the certificate and its interval is too narrow. Secondary endpoints: the share of false alarms suppressed at $t_{cert}$ (S1); E at $t_{match}$ against the rule-based method (S2), met if the Holm-adjusted \cite{holm1979} one-sided bootstrap $p$ (share of 2,000 resamples, of alarms in set A and of records in set B, with a suppression difference $\le 0$) was below 0.05 and E's miss rate was at most 2 percentage points higher; and P1, S1 and S2 on set B with record-level miss rates (S3). One deviation occurred: before computing any result, the frozen script stopped because it could not parse the 2015 label line (``True alarm'' rather than ``True''); we changed that line, logged it, and ran the analysis once.
+
+\subsection{Development history}
+An earlier idea (abstaining respiratory-rate estimates) was abandoned when its estimator failed a pre-set check. For VT, a pre-registered pilot on development data tested certificates set separately for each pulsatile-channel group and failed its kill rule: the pooled certificate already held in every group (record-level miss \V{pilot_pool_miss_pct}\%), and per-group certificates suppressed fewer false alarms (\V{pilot_chan_supp_pct}\% vs \V{pilot_pool_supp_pct}\%). After an exploratory look at the pilot scores, we set rules for one bounded round of detector development, which added C1 and raised the development out-of-fold AUROC from \V{dev_auc_M} to \V{dev_auc_E}. The dated log is released with the code.
+
+\section{Results}
+Table~\ref{tab:main} lists the pre-registered endpoints. Fig.~\ref{fig:curves} shows suppression against miss rate over all thresholds and Fig.~\ref{fig:thr} the miss rate against the threshold. Numbers marked \emph{post hoc} are exploratory.
+
+\begin{table}[t]
+\caption{Pre-registered endpoints. Brackets: 95\% CI.}
+\label{tab:main}
+\centering
+\setlength{\tabcolsep}{2pt}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Set A: Challenge 2015 & Set B: VTaC test\\
+\midrule
+Alarms (true / false) & \V{A_alarms} (\V{A_true_alarms} / \V{A_false_alarms}) & \V{B_alarms} (\V{B_true_alarms} / \V{B_false_alarms})\\
+\multicolumn{3}{@{}l}{\textit{At $t_{cert}$}}\\
+\quad True silenced (P1; S3)$^a$ & \V{A_p1_k}/\V{A_p1_n} = \V{A_p1_miss_pct}\% [\V{A_p1_ci_lo}, \V{A_p1_ci_hi}] & \V{B_p1_k}/\V{B_p1_n} = \V{B_p1_miss_pct}\% [\V{B_p1_ci_lo}, \V{B_p1_ci_hi}]\\
+\quad Test of $\le 5\%$ & $p=\V{A_p1_p}$, not violated & $p=\V{B_p1_p}$, not violated\\
+\quad One-sided upper bound & \V{A_p1_upper1}\%, not demonstrated & \V{B_p1_upper1}\%, not demonstrated\\
+\quad False suppressed (S1) & \V{A_s1_pct}\% [\V{A_s1_lo}, \V{A_s1_hi}] & \V{B_s1_pct}\% [\V{B_s1_lo}, \V{B_s1_hi}]\\
+\multicolumn{3}{@{}l}{\textit{S2: E at $t_{match}$ vs rule-based}$^a$}\\
+\quad E: false supp. / true sil. & \V{A_s2_suppE}\% / \V{A_s2_missE}\% & \V{B_s2_suppE}\% / \V{B_s2_missE}\%\\
+\quad Rule-based & \V{A_s2_suppB}\% / \V{A_s2_missB}\% & \V{B_s2_suppB}\% / \V{B_s2_missB}\%\\
+\quad Diff. false supp. & +\V{A_s2_dsupp} [\V{A_s2_dsupp_lo}, \V{A_s2_dsupp_hi}] pp & +\V{B_s2_dsupp} [\V{B_s2_dsupp_lo}, \V{B_s2_dsupp_hi}] pp\\
+\quad Diff. true sil. & +\V{A_s2_dmiss} [\V{A_s2_dmiss_lo}, \V{A_s2_dmiss_hi}] pp & \V{B_s2_dmiss} [\V{B_s2_dmiss_lo}, \V{B_s2_dmiss_hi}] pp\\
+\quad Holm $p$; S2 met & \V{A_s2_pholm}; no (miss higher) & $<$0.001; yes\\
+\multicolumn{3}{@{}l}{\textit{Descriptive}}\\
+\quad AUROC E (M, C1) & \V{A_auc_E} (\V{A_auc_M}, \V{A_auc_C1}) & 0.950 (\V{B_auc_M}, \V{B_auc_C1})\\
+\bottomrule
+\end{tabular}\\[2pt]
+\raggedright\footnotesize $^a$Set A: alarms (one per record). Set B: records with a true alarm. pp: percentage points.
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/fig1.pdf}
+\caption{False alarms suppressed against true VT alarms silenced (alarm level) for E over all thresholds, with the two pre-set thresholds and the rule-based method. Dashed line: 5\%. In set A the rule-based method was evaluated on its own development data.}
+\label{fig:curves}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/fig2.pdf}
+\caption{True alarms silenced by E (alarm level) against the threshold, on the VTaC calibration records and both test sets (exploratory).}
+\label{fig:thr}
+\end{figure}
+
+\textit{Primary endpoint.} On set A the certified filter silenced \V{A_p1_k} of \V{A_p1_n} true alarms (\V{A_p1_miss_pct}\%). The exact test gave $p=\V{A_p1_p}$, so no violation was detected; the certificate was not demonstrated either, since the one-sided upper bound was \V{A_p1_upper1}\%. The margin was thin (post hoc): the second- and third-lowest true-alarm scores were \V{x_A_true_low2} and \V{x_A_true_low3}, either side of $t_{cert}=\V{t_cert}$, and at $t=0.20$ or $0.25$ the miss rate would have been \V{x_A_miss_t020_pct}\% or \V{x_A_miss_t025_pct}\%. The two silenced alarms were in the ABP and PPG-only groups (\V{A_abp_miss_pct}\% of \V{A_abp_ntrue} and \V{A_ppg_miss_pct}\% of \V{A_ppg_ntrue} true alarms); one true alarm had no pulsatile channel, so that group was not tested.
+
+\textit{False-alarm relief.} At $t_{cert}$, E suppressed \V{A_s1_pct}\% of false alarms in set A and \V{B_s1_pct}\% in set B. Post hoc, this raised the share of kept alarms that were true from \V{x_A_ppv0}\% to \V{x_A_ppv_cert}\% in set A and from \V{x_B_ppv0}\% to \V{x_B_ppv_cert}\% in set B, so most kept VT alarms were still false. E's AUROC was \V{A_auc_E} (95\% CI \V{x_A_aucE_lo}--\V{x_A_aucE_hi}) in set A and 0.950 (\V{x_B_aucE_lo}--\V{x_B_aucE_hi}) in set B. Adding the CNN did not help in set A, where it transferred poorly (AUROC \V{A_auc_C1}); post hoc, M alone would have suppressed \V{x_A_M_samemiss_supp}\% of false alarms at the same two misses.
+
+\textit{Comparison with the rule-based method.} On set B, E at $t_{match}$ suppressed \V{B_s2_dsupp} percentage points more false alarms than the 2015 winner and silenced fewer true-alarm records (\V{B_s2_missE}\% vs \V{B_s2_missB}\%), so S2 was met. With the original channel order the rule-based method had specificity \V{B_brule_orig_tnr}, closer to E. On set A, S2 was not met: $t_{match}$ silenced \V{A_s2_missE}\% of true alarms against \V{A_s2_missB}\%. Post hoc, at the rule-based method's own \V{x_A_brule_k} misses, E would have suppressed \V{x_A_eqmiss_suppE}\% of false alarms against \V{A_s2_suppB}\% for the rule-based method, and the Challenge score (false negatives weighted five times) was \V{x_A_cscore_cert} for E at $t_{cert}$ against \V{x_A_cscore_brule}. On these data the rule-based method was better, with the caveat that set A is its development set.
+
+\section{Discussion}
+A threshold certified on VTaC calibration records silenced \V{A_p1_miss_pct}\% of true VT alarms in a separate collection while removing about half of the false ones. That is consistent with the 5\% limit, but with \V{A_p1_n} true alarms the test can detect only gross violations (power 0.93 for a true miss rate of 15\%, 0.54 at 10\%). Three more misses would have taken the realized rate above 5\%, and the third- and fourth-lowest true-alarm scores (\V{x_A_true_low3} and \V{x_A_true_low4}) lay just above $t_{cert}$.
+
+We can only explore why the two thresholds behaved differently. Fig.~\ref{fig:thr} shows that true-alarm scores in set A were lower than in VTaC (median true-alarm E \V{x_A_med_trueE}, against \V{x_cal_med_trueE} on calibration records and \V{x_B_med_trueE} in set B), so every threshold silenced more true alarms there. $t_{cert}$ sits where all three curves are still near zero; $t_{match}$ sits where the set A curve has already risen. So the certified threshold probably kept its limit because it was conservative, and an equally low threshold chosen another way would likely have done the same. One pair of thresholds on one external set suggests, but does not show, that operating points tuned to a target miss rate need a statistical margin or a check at each new site.
+
+Our detector is not the best one available. On the VTaC test split its AUROC (0.950) matched the 0.948 reported for the best VTaC network \cite{lehman2023}, but its low-miss region is weaker: Syed and Yasaei report 74.8\% of false alarms suppressed with 1.5\% of true alarms silenced on the same split \cite{syed2026}, against \V{B_s1_pct}\% at \V{B_cert_alarm_miss_pct}\% for E. At equal miss rate this gap reflects the detector. The certificate works on top of any score, so a stronger detector would raise suppression under the same guarantee.
+
+\textit{Limitations.} Set A is small, has no patient identifiers, and P1 counts alarms rather than records, which is lenient toward the certificate. The margin below $t_{cert}$ was a few hundredths of a score unit. The record-level miss counts a patient as missed when any true alarm is silenced, even if other true alarms from the same patient sound; in set B, \V{x_B_cert_rec_all} of the \V{B_p1_k} missed records lost all their true alarms (post hoc). We did not have the silenced alarms reviewed clinically. We inspected the two silenced alarms in set A ourselves (post hoc): in both, the pulse channel stays pulsatile through the 30\,s window while the ECG changes beat shape 14 to 15\,s before the alarm, which is the pattern a detector that trusts preserved pulsation reads as false. Our run of the rule-based code reproduces that entry's outputs on its 2015 data but not its published VTaC sensitivity (\V{B_brule_tpr} vs 0.942), and in set A it was scored on its development data. Set B had been used before registration to check the rule-based code. The two databases were labelled under different protocols. The registered test used one budget (5\%) and one confidence level (95\%), and the budget was chosen for illustration rather than with clinicians. Post hoc, a 2\% budget gives threshold \V{x_b2_t}: it silences \V{x_b2_A_supp_pct}\% (A) and \V{x_b2_B_supp_pct}\% (B) of false alarms with \V{x_b2_A_miss_k} and \V{x_b2_B_miss_k} missed records. At 10\% (threshold \V{x_b10_t}) set A shows \V{x_b10_A_miss_k} of \V{x_b10_A_miss_n} records missed (\V{x_b10_A_miss_pct}\%, above the budget) and set B \V{x_b10_B_miss_k} of \V{x_b10_B_miss_n}. A 1\% budget cannot be certified at all: it needs at least \V{x_b1_min_records} true-alarm records, and we have \V{cal_true_records}. Nothing here was run on a device. A single-thread cloud CPU scored an alarm in a median \V{x_time_med_ms}\,ms (95th percentile \V{x_time_p95_ms}\,ms, \V{x_time_n} alarms; both models \V{x_model_kb}\,kB), which says nothing about embedded hardware.
+
+\section{Conclusion}
+A false VT alarm filter certified on VTaC was applied without retraining to the 2015 Challenge data. It silenced \V{A_p1_miss_pct}\% of true alarms (upper bound \V{A_p1_upper1}\%) and removed about half of the false ones. No violation of its 5\% limit was detected, but the margin was thin and the sample too small to confirm the limit. A threshold tuned on VTaC to a target miss rate missed that target externally. Certifying an operating point needs only a labelled calibration set, but its behaviour off-site should be checked on larger external data with patient identifiers.
+
+\section*{Acknowledgment}
+We thank the creators of VTaC and of the PhysioNet/CinC Challenge 2015 for making their data public, and F.~Plesinger and colleagues for releasing their code. Generative AI disclosure: Claude (Anthropic; Claude Opus 5.5 and Claude Sonnet 5.5, used through claude.ai in December 2026) wrote the analysis and figure code, ran the analyses, searched for and checked references, and drafted all sections of the paper. The authors chose the question, approved each analysis decision in the dated amendment log, and read, edited and approved the final text. The authors take full responsibility for the content.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

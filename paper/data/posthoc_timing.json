@@ -1,0 +1,13 @@
+{
+ "n_alarms": 100,
+ "median_total_s": 0.086,
+ "p95_total_s": 0.148,
+ "max_total_s": 2.693,
+ "median_features_s": 0.052,
+ "median_M_s": 0.0023,
+ "median_C1_s": 0.0309,
+ "model_M_MB": 1.2,
+ "model_C1_MB": 0.29,
+ "cpu": "x86_64",
+ "threads": 1
+}
