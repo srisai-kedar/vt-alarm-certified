@@ -1,9 +1,5 @@
 # Certified suppression of false VT alarms: a pre-registered external test
 
-Code, frozen model files, result files and the dated amendment log for the paper
-"Certified Suppression of False Ventricular Tachycardia Alarms: A Pre-Registered External Test"
-(submitted to IEEE EMBC 2027).
-
 Pre-registration: https://osf.io/tdq7j (submitted 2026-12-15 23:46 IST, before the 2015 Challenge data were downloaded).
 
 ## What is here
