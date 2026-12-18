@@ -27,6 +27,7 @@ for pat in [r"\\V\{[^}]+\}", r"\\cite\{[^}]+\}", r"\\label\{[^}]+\}", r"\\ref\{[
             r"tabular\}\{[^}]+\}", r"\\multicolumn\{\d+\}", r"\\section\*?\{[^}]+\}"]:
     body = re.sub(pat, " ", body)
 WHITE = {
+ "10.5281": "DOI prefix of the Zenodo archive (zenodo.org record page), not a result",
  "31": "31-day study (Drew 2014) and 31 GBM leaves (thresholds.json M_cfg)", "300": "GBM iterations (thresholds.json M_cfg)",
  "8": "GBM grid size (run_vt_pilot.py)", "3": "3-fold CV; three conv blocks; up to three alarms per patient (Clifford 2015)",
  "64": "CNN filters (thresholds.json C1_cfg w=64)", "128": "CNN filters 2w", "14": "gate window 14 s (vt_gate.py: first 3500 samples)",
