@@ -32,4 +32,4 @@ Python 3.12 with numpy 2.2.6, scipy 1.15.3, pandas 2.3.3, scikit-learn 1.6.1, wf
 
 ## Citation
 
-Zenodo DOI to be added after the first release.
+Archived release v1.0.0: https://doi.org/10.5281/zenodo.25387621
