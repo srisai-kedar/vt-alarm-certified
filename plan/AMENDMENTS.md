@@ -348,3 +348,10 @@ A30 (2026-12-22): internal review of the v8 draft (an independent AI reviewer; a
   (calibration rates would give 2.0%); the reweighted 6.1% of A29 is therefore not used in the paper; (2) most of the effect of format
   comes from certifying the threshold on converted data (filter 1: 34/197 missed, 50.2% silenced), not from retraining (18/197).
   25/211 (A22) used the first conversion; with the final one it is 24/211. Script paper/explore_C2.py. No registered result changed.
+
+A31 (2026-12-22, written before any clinician has seen a recording): rules for an optional, exploratory clinician review of set C alarms.
+  Cases: for each of the 24 patients missed by filter 2, the silenced true alarm with the lowest score (24); plus 6 true alarms that were
+  kept and 6 false alarms that were silenced, one per patient, drawn at random (seed 20261223) from patients not among the 24.
+  36 cases, shuffled, no labels, scores or record names shown. Questions: signal quality, rhythm, run length, risk if silenced.
+  All 36 answers will be reported by group, whatever they show. The registered results and labels do not change.
+  Pack built by paper/clinician_pack.py on 2026-12-22; key file sha256 ec2d8840f30b8d22b565b1aad5778c4532832c9f8f2a3e6e871cb16dca15a155 (kept privately until the answers are in).
