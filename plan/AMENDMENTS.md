@@ -362,3 +362,10 @@ A32 (2026-12-22): second internal AI review of v8 (score 6.5/10). Confirmed and 
   6.1%; both views are now reported: 6.1% at the calibration mix, and 3.9% expected in set C if alarms were independent at the calibration
   rate, against 12.2% observed. Script paper/explore_C3.py. (3) The EMBC 2027 submission page forbids LLM-generated sections, so the authors
   write the text; the AI tool supplies code, figures, tables, facts and checks.
+
+A33 (2026-12-22): external critique of v8 (EMBC 7.3/10). Checked and accepted: post hoc, set C patients with fewer than 7 true alarms:
+  10/165 missed = 6.1% (upper bound 10.1%, p = 0.31), 7 or more: 14/32. The 2.0% counterfactual of A30 rests on 0 of 2 calibration
+  patients (upper bound 77.6%); its range is 2.0 to 14.6%, so it is no longer used as evidence. Power at a 10% miss rate is 0.84 with the
+  197 patients analysed (0.86 was for the planned 200). VTaC's split file has 23 of 2,260 records with more than five alarms, although its
+  page says at most five. CPU time of filter 2: median 102 ms per alarm on one thread, plus about 156 ms for the 2015 winner's code.
+  Script paper/explore_C4.py. No registered result changed.
