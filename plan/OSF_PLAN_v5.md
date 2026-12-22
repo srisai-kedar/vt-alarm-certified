@@ -16,7 +16,8 @@ No waveform window was downloaded and no model or rule was run on these data.
 We know the results of study 1.
 
 Format problem found on VTaC only: when the VTaC calibration alarms were converted to the MIMIC II
-format (125 Hz, 8 bit, no PPG), v1 at its frozen threshold missed 25 of 211 patients instead of 5.
+format (125 Hz, 8 bit, no PPG), v1 at its frozen threshold missed 25 of 211 patients instead of 5
+(this first check kept every second ECG sample; the final conversion in 3a uses turning points).
 We therefore refitted the same pipeline on converted VTaC data (section 3a). This was decided
 before registration and before any MIMIC II waveform was seen.
 
