@@ -355,3 +355,10 @@ A31 (2026-12-22, written before any clinician has seen a recording): rules for a
   36 cases, shuffled, no labels, scores or record names shown. Questions: signal quality, rhythm, run length, risk if silenced.
   All 36 answers will be reported by group, whatever they show. The registered results and labels do not change.
   Pack built by paper/clinician_pack.py on 2026-12-22; key file sha256 ec2d8840f30b8d22b565b1aad5778c4532832c9f8f2a3e6e871cb16dca15a155 (kept privately until the answers are in).
+
+A32 (2026-12-22): second internal AI review of v8 (score 6.5/10). Confirmed and corrected: (1) recalibration by number of patients (A29) never
+  sampled patients with only false alarms for calibration, which inflated the false alarms silenced; with proportional sampling (3,000
+  draws) 60/80/100/125/150 patients give 14.9/11.8/18.1/22.4/18.8%. The registered S4 result is unaffected. (2) A30 dropped the reweighted
+  6.1%; both views are now reported: 6.1% at the calibration mix, and 3.9% expected in set C if alarms were independent at the calibration
+  rate, against 12.2% observed. Script paper/explore_C3.py. (3) The EMBC 2027 submission page forbids LLM-generated sections, so the authors
+  write the text; the AI tool supplies code, figures, tables, facts and checks.

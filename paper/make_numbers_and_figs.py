@@ -163,6 +163,9 @@ N["x_C_full"] = PC["fully_silenced"]; N["x_C_medtrue"] = round(PC["median_true"]
 N["x_C_tpp"] = round(PC["C_true_per_patient_capped"], 1); N["x_C_tppcal"] = round(PC["cal_true_per_patient"], 1); N["x_C_oracle_pct"] = pct(PC["oracle_supp_at_5pct"])
 for g in ("abp", "none"): N[f"x_C_{g}_k"], N[f"x_C_{g}_n"] = PC["group"][g]["missed"], PC["group"][g]["patients"]; N[f"x_C_{g}_auc"] = round(PC["group"][g]["auroc"], 3)
 for m in ("100", "150"): N[f"x_C_r{m}_miss_pct"] = pct(PC["recal"][m]["miss"]); N[f"x_C_r{m}_supp_pct"] = pct(PC["recal"][m]["supp"]); N[f"x_C_r{m}_over_pct"] = pct(PC["recal"][m]["over5"])
+Q3 = json.load(open(D + "posthoc_C3.json"))   # A32: corrected recalibration sampling
+for m in ("60", "80", "100", "125", "150"): u = Q3["recal"][m]; N[f"x_C_r{m}_miss_pct"], N[f"x_C_r{m}_supp_pct"], N[f"x_C_r{m}_over_pct"] = pct(u["miss"]), pct(u["supp"]), pct(u["over5"])
+N["x_ind_pct"] = pct(Q3["independent_expected"]); N["x_cal_alarm_pct"] = pct(Q3["cal_alarm_rate"]); N["x_C_medall"] = round(Q3["median_true_all"], 2); N["C_s2_dmiss_lo"], N["C_s2_dmiss_hi"] = pct(RC["ci95"]["d_miss"][0]), pct(RC["ci95"]["d_miss"][1])
 json.dump(N, open("numbers.json", "w"), indent=1, default=lambda o: bool(o) if isinstance(o, np.bool_) else int(o))
 
 # Figure 1: false-alarm suppression vs true-alarm miss rate (alarm level), both test sets
@@ -170,8 +173,8 @@ BLUE, ORANGE, INK, INK2 = "#257de0", "#f47230", "#191919", "#666666"
 plt.rcParams.update({"font.family": "serif", "font.serif": ["Liberation Serif"], "mathtext.fontset": "stix", "font.size": 7.5, "axes.linewidth": 0.6, "pdf.fonttype": 42})
 BL, OR, GR = "#2a78d6", "#eb6834", "#52514e"
 rows = [("Filter 1, VTaC test (B)", N["B_p1_miss_pct"], N["B_p1_ci_lo"], N["B_p1_ci_hi"], OR, "s"), ("Filter 1, Challenge 2015 (A)", N["A_p1_miss_pct"], N["A_p1_ci_lo"], N["A_p1_ci_hi"], OR, "s"),
-        ("Filter 1, MIMIC II (C)", N["C_v1_pct"], N["C_v1_lo"], N["C_v1_hi"], OR, "s"), ("  recertified on converted data*", N["x_rc_pct"], N["x_rc_lo"], N["x_rc_hi"], OR, "s"),
-        ("  and retrained on it*", N["x_fm_pct"], N["x_fm_lo"], N["x_fm_hi"], OR, "s"), ("Filter 2, MIMIC II (C)", N["C_p1_pct"], N["C_p1_lo"], N["C_p1_hi"], BL, "o")]
+        ("Filter 1, MIMIC II (C)", N["C_v1_pct"], N["C_v1_lo"], N["C_v1_hi"], OR, "s"), ("Filter 1, recertified*", N["x_rc_pct"], N["x_rc_lo"], N["x_rc_hi"], OR, "s"),
+        ("Filter 1 design, retrained*", N["x_fm_pct"], N["x_fm_lo"], N["x_fm_hi"], OR, "s"), ("Filter 2, MIMIC II (C)", N["C_p1_pct"], N["C_p1_lo"], N["C_p1_hi"], BL, "o")]
 _unused = [("  same, calibration alarm mix*", N["x_C_std_pct"], N["x_C_std_lo"], N["x_C_std_hi"], BL, "o")]
 fig, ax = plt.subplots(figsize=(3.45, 1.7))
 for i, (l, m, lo, hi, c, k) in enumerate(rows):
