@@ -369,3 +369,24 @@ A33 (2026-12-22): external critique of v8 (EMBC 7.3/10). Checked and accepted: p
   197 patients analysed (0.86 was for the planned 200). VTaC's split file has 23 of 2,260 records with more than five alarms, although its
   page says at most five. CPU time of filter 2: median 102 ms per alarm on one thread, plus about 156 ms for the 2015 winner's code.
   Script paper/explore_C4.py. No registered result changed.
+
+A34 (2026-12-23, written and published before running): two POST HOC analyses of study 2. Registered endpoints and verdicts do not change.
+  (a) SHIFT-AWARE BASELINE: weighted conformal risk control (W-CRC) applied to filter 2, scores unchanged.
+      Unit: patient. Loss: 1 if any true alarm is silenced (at most 7 true alarms, the registered cap). Budget 5%.
+      Weights: w(x) = p/(1-p) x n_cal/n_C, p from one logistic regression (L2, C = 1.0, standardised inputs, no class weights) that
+        separates calibration patients (converted VTaC, all, with or without a true alarm) from set C patients. No set C label is used.
+      Covariates x, five per patient: log(1 + number of VT alarms, true and false), share of alarms with usable ABP, mean number of usable
+        ECG leads, median ECG quality (best_bsqi), median ECG rate (best_rate; missing values set to the calibration median).
+      Threshold, one per set C patient j: the largest t among the calibration values with
+        sum_i w_i L_i(t) + w_j <= 0.05 (sum_i w_i + w_j), i over the 211 calibration patients with a true alarm; if none, nothing is silenced.
+      No clipping, no tuning, one run. Reference: the same rule with all weights 1 (CRC), because CRC controls the average miss rate and
+        not, like our certificate, the miss rate with 95% confidence. One sensitivity run: the same without the alarm-count covariate.
+      Reported: missed patients /197 with exact 95% CI, false alarms silenced with a patient bootstrap CI (2,000, thresholds held fixed),
+        effective sample size of the weights, share of patients for whom nothing is silenced, and the split below/at 7 true alarms.
+      Assumptions: P(labels, scores | x) is the same in both sources; x of set C is covered by the calibration data; weights are estimated
+        well. A patient's alarm count must be known in advance, so this is retrospective, not a bedside rule.
+      Disclosure: we already knew that misses concentrate in patients with many true alarms, and this led us to include the alarm count.
+  (b) MISSED AGAINST KEPT PATIENTS (filter 2): 24 missed and 173 kept, per-patient values over the true alarms used in the primary endpoint
+      (median ECG quality, rate, QRS width, score; share with usable ABP; mean ECG leads; number of true alarms). Difference with patient
+      bootstrap 95% CI (10,000) and Mann-Whitney p, Holm-adjusted over all rows; repeated within patients with 7 or more true alarms.
+      Results with and without the two patients who hold most silenced true alarms. All differences are leads, not causes.
