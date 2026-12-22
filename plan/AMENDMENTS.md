@@ -321,3 +321,9 @@ A26 (2026-12-22, before scoring): how the data were fetched. The analysis worksp
   download_mimic2.py requests (annotations, headers, 30 s ranges) were collected through a browser after registration and
   approval (bundle sha256 fa17a55b...ea8f8d, 31.7 MB, 2,773 alarms, 0 failures). The registered download_mimic2.py was then run
   unchanged on those bytes (scripts/replay_bundle.py). No change to the analysis. Labels not opened.
+
+A27 (2026-12-22, before opening labels): step 1 of plan v5. 2,773 alarms, 2,772 scored, 0 duplicates against 5,342 VTaC and 2015
+  alarms. Reader check passed: 1,872 alarms, median ECG-ABP rate difference 0.73 bpm, 84.3% within 10 bpm.
+  Score file sha256 50fc998ea4fb1b05899aa997ccb54b69120cb0341aace23b8519272189deb66a.
+  The 2015 winner gave no answer on 391 alarms; in a label-free check its own code stops with an indexing error on some
+  recordings with a single ECG lead (758 alarms have one lead). As registered, these alarms count as kept for that method.

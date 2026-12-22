@@ -1,0 +1,14 @@
+{
+ "alarms": 2773,
+ "scored": 2772,
+ "brule_missing": 391,
+ "reference_alarms": 5342,
+ "duplicates": 0,
+ "gate": {
+  "n": 1872,
+  "median_bpm": 0.728438228438236,
+  "within10": 0.842948717948718,
+  "pass": true
+ },
+ "scores_sha256": "50fc998ea4fb1b05899aa997ccb54b69120cb0341aace23b8519272189deb66a"
+}
