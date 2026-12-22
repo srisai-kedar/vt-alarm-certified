@@ -22,4 +22,4 @@ Code, frozen models, results and the dated decision log.
 Python with numpy 2.2.6, scipy 1.15.3, pandas 2.3.3, scikit-learn 1.6.1, wfdb 4.3.0, torch 2.15.0 (CPU); GNU Octave 8.4.0 with signal 1.4.5.
 
 ## Archive
-Study 1 release v1.0.0: https://doi.org/10.5281/zenodo.25387621
+Both studies, release v2.0.0: https://doi.org/10.5281/zenodo.25522519 (study 1 only, v1.0.0: https://doi.org/10.5281/zenodo.25387621)
