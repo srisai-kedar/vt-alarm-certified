@@ -5,9 +5,9 @@ def fl(e,l):
 pre=s[:s.index('\\begin{abstract}')];refs=s[s.index('\\bibliographystyle'):] if '\\bibliographystyle' in s else s[s.index('\\begin{thebibliography}'):]
 w=lambda t:'\\textbf{[WRITE: '+t+']}\n\n'
 o=pre+'\\begin{abstract}\n'+w('abstract, last. Problem, what we tested, main result with CI, what it means.')+'\\end{abstract}\n\\begin{IEEEkeywords}\nalarm fatigue, dataset shift, external validation, intensive care monitoring, risk control, ventricular tachycardia\n\\end{IEEEkeywords}\n\n'
-o+='\\section{Introduction}\n'+w('about half a page. Cite \\cite{drew2014,clifford2016,clifford2015,plesinger2016,lehman2023,syed2026,papastathopoulos2026,wu2026,bates2021}')
-o+='\\section{Methods}\n'+''.join('\\subsection{%s}\n'%a+w(b) for a,b in (('Data','\\cite{vtacdata,pollard2026,saeed2011,aboukhalil2008}'),('Certification','\\cite{clopper1934,bates2021}')))
-o+=fl('table','tab:spec')+'\n\n'+''.join('\\subsection{%s}\n'%a+w(b) for a,b in (('Filters','cite Table~\\ref{tab:spec} and \\cite{pedregosa2011,zong2003,wang2017,fawaz2020}'),('Rule-based comparator','\\cite{plesinger2016}'),('Registration and endpoints','both OSF links, the repository, Holm \\cite{holm1979}')))
+o+='\\section{Introduction}\n'+w('about half a page. Cite \\cite{drew2014,chromik2022,clifford2016,clifford2015,plesinger2016,lehman2023,syed2026,papastathopoulos2026,wu2026,bates2021}')
+o+='\\section{Methods}\n'+''.join('\\subsection{%s}\n'%a+w(b) for a,b in (('Data','\\cite{vtacdata,pollard2026,saeed2011,aboukhalil2008}'),('Certification','the Clopper--Pearson bound, \\cite{bates2021,angelopoulos2023}')))
+o+=fl('table','tab:spec')+'\n\n'+''.join('\\subsection{%s}\n'%a+w(b) for a,b in (('Filters','cite Table~\\ref{tab:spec} and \\cite{pedregosa2011,zong2003,wang2017,fawaz2020}'),('Rule-based comparator','\\cite{plesinger2016}'),('Registration and endpoints','both OSF links, the repository, Holm correction (no citation needed)')))
 def sub(x,a,b):
     assert x.count(a)==1,(x.count(a),a); return x.replace(a,b)
 main=fl('table*','tab:main')
