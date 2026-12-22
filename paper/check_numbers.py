@@ -27,6 +27,17 @@ for pat in [r"\\V\{[^}]+\}", r"\\cite\{[^}]+\}", r"\\label\{[^}]+\}", r"\\ref\{[
             r"tabular\}\{[^}]+\}", r"\\multicolumn\{\d+\}", r"\\section\*?\{[^}]+\}"]:
     body = re.sub(pat, " ", body)
 WHITE = {
+ '0.920': 'SL-S4Wave AUC 91.98 on Challenge 2015-VT (arXiv 2606.19888)', '60': 'recalibration size (explore_C.py)', '100': 'recalibration size', '1,000': 'draws (explore_C.py)', '150': 'recalibration size', '7': 'cap',
+ '0.3': 'dropout (vt_cnn2.py)',
+ '0.79': 'LaTeX width',
+ '1,': 'inception grid/shape',
+ '128,': 'C1 width',
+ '19,': 'kernel (vt_cnn2.py)',
+ '2,': 'list',
+ '39,': 'kernel (vt_cnn2.py)',
+ '500': 'S4 splits (confirm_C.py)',
+ '6': 'patience (vt_cnn2.py)',
+ '7,': 'cap / table',
  '5.6': 'model name in AI disclosure',
  '0.1': 'M grid lr (run_vt_pilot.py M_GRID); also Set A',
  '0.80': 'LaTeX column width',

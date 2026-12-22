@@ -11,6 +11,8 @@ for k, v in N.items():
         s = f"{v:.1f}"
     elif isinstance(v, float) and k.endswith("pholm"):
         s = f"{v:.3f}"
+    elif isinstance(v, float) and "auc" in k:
+        s = f"{v:.3f}"
     else:
         s = str(v)
     s = s.replace("-", "$-$") if s.startswith("-") else s

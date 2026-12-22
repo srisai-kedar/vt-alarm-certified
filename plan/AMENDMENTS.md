@@ -337,3 +337,8 @@ A28 (2026-12-22): STUDY 2 CONFIRMATORY RESULT (confirm_C.py evaluate, run once).
   S2: MET. 84.5% vs 53.6% false alarms silenced (+30.9 pp, CI 25.3-36.3), patient miss 28.4% vs 29.9% (-1.5 pp).
   AUROC: E 0.846, C2 0.853, Mr 0.770, study 1 model 0.773.
   S4 local recalibration on half the patients: mean patient miss 1.8% on the other half, 16.7% of false alarms silenced.
+
+A29 (2026-12-22): POST HOC on study 2 (not registered): miss rate by number of true alarms per patient, by ABP, reweighting to the
+  calibration mix (6.1%, CI 2.8-9.9), local recalibration by number of patients, and results/final_fm (study 1 design refitted on
+  converted VTaC, frozen before registration): 18/197 = 9.1% missed, 40.3% of false alarms silenced. Scripts paper/explore_C*.py.
+  Paper v8 written around both studies.

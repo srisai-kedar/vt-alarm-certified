@@ -128,46 +128,55 @@ AB = json.load(open(D + "posthoc_ablation.json"))   # added 2026-12-22 (A22)
 for m, r in AB.items():
     N[f"x_abl_{m}_t"] = round(r["t"], 3)
     for s in "AB": N[f"x_abl_{m}_{s}_k"], N[f"x_abl_{m}_{s}_n"], N[f"x_abl_{m}_{s}_supp"] = r[s]
+# ---- study 2 (A28) and its post hoc analyses (A29) ----
+RC = json.load(open(D + "confirm_C_result.json")); SC1 = json.load(open(D + "C_step1.json")); PC = json.load(open(D + "posthoc_C.json")); T2 = json.load(open(D + "thresholds_v2.json")); DR = json.load(open(D + "detector_round.json")); RH = json.load(open(D + "rehearsal_v2.json")); FC = json.load(open(D + "format_check.json"))
+def P(tag, r):
+    N[f"C_{tag}_k"], N[f"C_{tag}_n"] = r["k"], r["n"]; N[f"C_{tag}_pct"] = pct(r["rate"]); N[f"C_{tag}_lo"], N[f"C_{tag}_hi"] = pct(r["ci95"][0]), pct(r["ci95"][1]); N[f"C_{tag}_upper1"] = pct(r["upper95"])
+P("p1", RC["P1"]); P("all", RC["P1_uncapped"]); P("one", RC["P1_one_per_patient"]); P("v1", RC["P2_frozen_v1"]["miss"]); P("brule", RC["B_rule_miss"])
+for k in ("n_true", "n_false", "patients"): N["C_" + k] = RC[k]
+N["C_v1_supp_pct"] = pct(RC["P2_frozen_v1"]["false_supp"])
+for a, b in (("S1", "s1"), ("supp_E", "s2_suppE"), ("supp_B", "s2_suppB"), ("miss_E", "s2_missE"), ("miss_B", "s2_missB"), ("d_supp", "s2_dsupp"), ("d_miss", "s2_dmiss"), ("d_miss_v1", "dv1")):
+    N[f"C_{b}_pct"] = pct(RC["point"][a]); N[f"C_{b}_lo"], N[f"C_{b}_hi"] = pct(RC["ci95"][a][0]), pct(RC["ci95"][a][1])
+for a, b in (("score_E", "E"), ("score_C", "C2"), ("score_M", "M"), ("score_E_v1", "v1")): N["C_auc_" + b] = round(RC["auroc"][a], 3)
+N["C_recal_miss_pct"] = pct(RC["S4_recal"]["mean_miss"]); N["C_recal_supp_pct"] = pct(RC["S4_recal"]["mean_false_supp"])
+N["C_gate_n"] = SC1["gate"]["n"]; N["C_gate_bpm"] = round(SC1["gate"]["median_bpm"], 1); N["C_gate_pct"] = pct(SC1["gate"]["within10"]); N["C_brule_missing"] = SC1["brule_missing"]; N["C_ref"] = SC1["reference_alarms"]
+N["t2_cert"] = round(T2["t_cert"], 3); N["t2_match"] = round(T2["t_match"], 3); N["t2_calsupp_pct"] = pct(T2["cal_false_supp_at_t_cert"]); N["t2_calauc"] = round(T2["cal_auc"]["score_E"], 3)
+N["dr_E0_pct"] = pct(DR["E0"]["false_supp"]); N["dr_E3_pct"] = pct(DR["E3"]["false_supp"]); N["fc_k"], N["fc_n"] = FC["k"], FC["n"]
+N["rh_k"], N["rh_n"] = RH["P1"]["k"], RH["P1"]["n"]; N["rh_supp_pct"] = pct(RH["point"]["S1"]); N["rh_alarm_pct"] = pct(RH["point"]["alarm_miss"]); N["rh_auc"] = round(RH["auroc"]["score_E"], 3)
+FM = json.load(open(D + "posthoc_C_fm.json")); N["x_fm_k"] = FM["k"]; N["x_fm_pct"] = pct(FM["miss"]); N["x_fm_lo"], N["x_fm_hi"] = pct(FM["ci"][0]), pct(FM["ci"][1]); N["x_fm_supp_pct"] = pct(FM["supp"]); N["x_fm_auc"] = round(FM["auroc"], 3)
+N["C_dv1_abs_pct"] = pct(-RC["point"]["d_miss_v1"]); N["C_dv1_abs_lo"], N["C_dv1_abs_hi"] = pct(-RC["ci95"]["d_miss_v1"][1]), pct(-RC["ci95"]["d_miss_v1"][0])
+dq = pd.read_csv(D + "C_predictions.csv", keep_default_na=False); N["C_tp_sil"] = int(dq.s_cert[dq.y == 1].sum()); N["C_tp_keep"] = N["C_n_true"] - N["C_tp_sil"]; N["C_fp_sil"] = int(dq.s_cert[dq.y == 0].sum()); N["C_fp_keep"] = N["C_n_false"] - N["C_fp_sil"]; N["C_alarm_miss_pct"] = pct(dq.s_cert[dq.y == 1].mean())
+for g, q in (("1", "l1"), ("2+", "l2")): u = PC["leads"][g]; N[f"x_C_{q}_k"], N[f"x_C_{q}_n"], N[f"x_C_{q}_pct"], N[f"x_C_{q}_supp"], N[f"x_C_{q}_auc"] = u["missed"], u["patients"], pct(u["miss"]), pct(u["supp"]), round(u["auroc"], 3)
+for g in ("abp", "none"): u = PC["group"][g]; N[f"x_C_{g}_pct"], N[f"x_C_{g}_supp"] = pct(u["miss"]), pct(u["supp"])
+for m in ("60", "100", "150"): N[f"x_C_r{m}_miss_pct"] = pct(PC["recal"][m]["miss"]); N[f"x_C_r{m}_supp_pct"] = pct(PC["recal"][m]["supp"]); N[f"x_C_r{m}_over_pct"] = pct(PC["recal"][m]["over5"]); N[f"x_C_r{m}_allow"] = PC["recal"][m]["allowed"]
+b = PC["by_true_alarms"]
+for a, q in (("1", "1"), ("2-6", "m"), ("7", "7")): N[f"x_C_b{q}_k"], N[f"x_C_b{q}_n"] = b[a]["missed"], b[a]["patients"]; N[f"x_C_b{q}_pct"] = pct(b[a]["missed"] / b[a]["patients"])
+N["x_C_std_pct"] = pct(PC["standardised"]["miss"]); N["x_C_std_lo"], N["x_C_std_hi"] = pct(PC["standardised"]["lo"]), pct(PC["standardised"]["hi"])
+N["x_C_full"] = PC["fully_silenced"]; N["x_C_medtrue"] = round(PC["median_true"]["C"], 2); N["x_C_medcal"] = round(PC["median_true"]["cal"], 2); N["x_C_ppv0"] = pct(PC["ppv"]["before"]); N["x_C_ppv1"] = pct(PC["ppv"]["after"])
+N["x_C_tpp"] = round(PC["C_true_per_patient_capped"], 1); N["x_C_tppcal"] = round(PC["cal_true_per_patient"], 1); N["x_C_oracle_pct"] = pct(PC["oracle_supp_at_5pct"])
+for g in ("abp", "none"): N[f"x_C_{g}_k"], N[f"x_C_{g}_n"] = PC["group"][g]["missed"], PC["group"][g]["patients"]; N[f"x_C_{g}_auc"] = round(PC["group"][g]["auroc"], 3)
+for m in ("100", "150"): N[f"x_C_r{m}_miss_pct"] = pct(PC["recal"][m]["miss"]); N[f"x_C_r{m}_supp_pct"] = pct(PC["recal"][m]["supp"]); N[f"x_C_r{m}_over_pct"] = pct(PC["recal"][m]["over5"])
 json.dump(N, open("numbers.json", "w"), indent=1, default=lambda o: bool(o) if isinstance(o, np.bool_) else int(o))
 
 # Figure 1: false-alarm suppression vs true-alarm miss rate (alarm level), both test sets
 BLUE, ORANGE, INK, INK2 = "#257de0", "#f47230", "#191919", "#666666"
-plt.rcParams.update({"font.family": "serif", "font.serif": ["Liberation Serif"], "mathtext.fontset": "stix", "font.size": 7.5, "axes.linewidth": 0.6,
-                     "xtick.major.width": 0.6, "ytick.major.width": 0.6, "pdf.fonttype": 42})
-fig, axes = plt.subplots(1, 2, figsize=(3.45, 2.15), sharey=True)
-for ax, (df, title) in zip(axes, ((A, "(a) Challenge 2015 (external)"), (B, "(b) VTaC test"))):
-    s, y = df.score_E.values, df.y.values
-    ts = np.unique(np.r_[s, 1.01])
-    miss = np.array([(s[y == 1] < t).mean() for t in ts]); supp = np.array([(s[y == 0] < t).mean() for t in ts])
-    ax.plot(100 * miss, 100 * supp, color=BLUE, lw=1.4, label="Model E (all thresholds)")
-    for t, mk, fc, lab in ((th["t_cert"], "o", BLUE, r"E at $t_{cert}$"), (th["t_match"], "s", "white", r"E at $t_{match}$")):
-        ax.plot(100 * (s[y == 1] < t).mean(), 100 * (s[y == 0] < t).mean(), mk, ms=4.5, mfc=fc, mec=BLUE, mew=1.0, label=lab)
-    ax.plot(100 * df.supp_B[df.y == 1].mean(), 100 * df.supp_B[df.y == 0].mean(), "D", ms=4.5, mfc=ORANGE, mec="white", mew=0.8, label="Rule-based (2015 winner)")
-    ax.axvline(5, color=INK2, lw=0.6, ls=(0, (3, 2)))
-    ax.set_xlim(0, 30); ax.set_ylim(0, 100); ax.set_title(title, fontsize=7.5, color=INK)
-    ax.grid(color="#e6e6e6", lw=0.5); ax.set_axisbelow(True)
-    for sp in ("top", "right"): ax.spines[sp].set_visible(False)
-axes[0].set_ylabel("False alarms suppressed (%)", color=INK)
-h, l = axes[0].get_legend_handles_labels()
-fig.legend(h, l, loc="upper center", ncol=2, fontsize=6.3, frameon=False, handlelength=1.4, columnspacing=1.0, bbox_to_anchor=(0.5, 1.0))
-fig.supxlabel("True VT alarms silenced (%)", fontsize=7.5, color=INK, y=0.02)
-fig.tight_layout(pad=0.3, w_pad=0.6, rect=(0, 0, 1, 0.84))
-fig.savefig("fig/fig1.pdf"); fig.savefig("fig/fig1.png", dpi=300)
-print(json.dumps(N, indent=0, default=str)[:3000])
-
-# Figure 2: alarm-level miss rate of E against threshold, calibration vs both test sets
+plt.rcParams.update({"font.family": "serif", "font.serif": ["Liberation Serif"], "mathtext.fontset": "stix", "font.size": 7.5, "axes.linewidth": 0.6, "pdf.fonttype": 42})
+BL, OR, GR = "#2a78d6", "#eb6834", "#52514e"
+rows = [("Filter 1, VTaC test (B)", N["B_p1_miss_pct"], N["B_p1_ci_lo"], N["B_p1_ci_hi"], OR, "s"), ("Filter 1, Challenge 2015 (A)", N["A_p1_miss_pct"], N["A_p1_ci_lo"], N["A_p1_ci_hi"], OR, "s"),
+        ("Filter 1, MIMIC II (C)", N["C_v1_pct"], N["C_v1_lo"], N["C_v1_hi"], OR, "s"), ("Filter 2, MIMIC II (C)", N["C_p1_pct"], N["C_p1_lo"], N["C_p1_hi"], BL, "o"),
+        ("Filter 1 design, converted*", N["x_fm_pct"], N["x_fm_lo"], N["x_fm_hi"], OR, "s"), ("Filter 2, calibration mix*", N["x_C_std_pct"], N["x_C_std_lo"], N["x_C_std_hi"], BL, "o")]
+_unused = [("  same, calibration alarm mix*", N["x_C_std_pct"], N["x_C_std_lo"], N["x_C_std_hi"], BL, "o")]
 fig, ax = plt.subplots(figsize=(3.45, 1.7))
-grid = np.linspace(0, 0.5, 501)
-for df, lab, col, ls in ((cal, "VTaC calibration", INK, "-"), (A, "Set A (Challenge 2015)", ORANGE, "-"), (B, "Set B (VTaC test)", BLUE, (0, (4, 2)))):
-    st = df.score_E[df.y == 1].values
-    ax.plot(grid, 100 * np.array([(st < t).mean() for t in grid]), color=col, lw=1.3, ls=ls, label=lab)
-for t, lab, x, y, ha in ((th["t_cert"], r"$t_{cert}$", th["t_cert"] + 0.006, 15, "left"), (th["t_match"], r"$t_{match}$", th["t_match"] - 0.006, 33, "right")):
-    ax.axvline(t, color=INK2, lw=0.6, ls=(0, (2, 2))); ax.text(x, y, lab, fontsize=7, color=INK2, ha=ha)
-ax.axhline(5, color=INK2, lw=0.5)
-ax.set_xlim(0, 0.5); ax.set_ylim(0, 40)
-ax.set_xlabel("Suppression threshold $t$ on score E", color=INK); ax.set_ylabel("True alarms\nsilenced (%)", color=INK)
-ax.grid(color="#e6e6e6", lw=0.5); ax.set_axisbelow(True)
-for sp in ("top", "right"): ax.spines[sp].set_visible(False)
-ax.legend(loc="upper left", fontsize=6.3, frameon=False, handlelength=1.8)
-fig.tight_layout(pad=0.3)
-fig.savefig("fig/fig2.pdf"); fig.savefig("fig/fig2.png", dpi=300)
+for i, (l, m, lo, hi, c, k) in enumerate(rows):
+    y = -i; ax.plot([lo, hi], [y, y], color=c, lw=1.4); ax.plot(m, y, k, color=c, ms=4.5, mfc="white" if "*" in l else c); ax.text(hi + 1, y, f"{m:.1f}%", va="center", color=GR)
+ax.axvline(5, color=GR, lw=.8, ls="--"); ax.text(5.5, .62, "limit 5%", color=GR, va="center"); ax.set_yticks([-i for i in range(len(rows))], [r[0] for r in rows]); ax.set_ylim(-5.6, .95); ax.set_xlim(0, 54); ax.set_xlabel("Patients with a true alarm silenced (%), 95% CI")
+for s in ("top", "right"): ax.spines[s].set_visible(False)
+ax.tick_params(length=2); fig.tight_layout(pad=.3); fig.savefig("fig/fig1.pdf"); fig.savefig("fig/fig1.png", dpi=250)
+dC = pd.read_csv(D + "C_predictions.csv", keep_default_na=False); TT, FF = dC[(dC.y == 1) & (dC.cap == 1)], dC[dC.y == 0]
+fig, ax = plt.subplots(figsize=(3.45, 1.95))
+for s, c, l, t in (("score_E", BL, "Filter 2", T2["t_cert"]), ("score_E_v1", OR, "Filter 1", th["t_cert"])):
+    mn = TT.groupby("record")[s].min().values; q = np.unique(np.r_[0, np.sort(dC[s])]); ax.plot([100 * (mn < v).mean() for v in q], [100 * (FF[s] < v).mean() for v in q], color=c, lw=1.5, ls="-" if l == "Filter 2" else (0, (5, 1.5)), label=l + ", all thresholds"); ax.plot(100 * (mn < t).mean(), 100 * (FF[s] < t).mean(), "o" if l == "Filter 2" else "s", color=c, ms=5, label=l + " at certified threshold")
+ax.plot(N["C_brule_pct"], N["C_s2_suppB_pct"], "D", color=GR, ms=4.5, label="2015 winner"); ax.plot(N["C_recal_miss_pct"], N["C_recal_supp_pct"], "*", color=BL, ms=8, mfc="white", label="Filter 2, recalibrated locally"); ax.axvline(5, color=GR, lw=.8, ls="--")
+ax.set_xlim(0, 50); ax.set_ylim(0, 100); ax.set_xlabel("Patients with a true alarm silenced (%)"); ax.set_ylabel("False alarms silenced (%)"); ax.grid(color="#e4e3df", lw=.5); ax.set_axisbelow(True); ax.legend(fontsize=6.3, frameon=False, loc="lower right", handlelength=2.2, labelspacing=.25)
+for s in ("top", "right"): ax.spines[s].set_visible(False)
+ax.tick_params(length=2); fig.tight_layout(pad=.3); fig.savefig("fig/fig2.pdf"); fig.savefig("fig/fig2.png", dpi=250)
