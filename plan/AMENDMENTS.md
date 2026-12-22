@@ -316,3 +316,8 @@ A25 (2026-12-22): STUDY 2 REGISTERED: https://osf.io/ueka5, 2026-12-22 14:53 IST
   day. A first submission at 14:48 IST (g7km6) failed in OSF's archiving step because the empty file fields were missing
   from the form; OSF removed it and the same plan text was resubmitted. No file is attached; hashes are in the text and in
   SHA256SUMS_study2.txt (repository commit e4c08e9). MIMIC II waveforms had not been downloaded at that time.
+
+A26 (2026-12-22, before scoring): how the data were fetched. The analysis workspace cannot reach PhysioNet, so the raw bytes that
+  download_mimic2.py requests (annotations, headers, 30 s ranges) were collected through a browser after registration and
+  approval (bundle sha256 fa17a55b...ea8f8d, 31.7 MB, 2,773 alarms, 0 failures). The registered download_mimic2.py was then run
+  unchanged on those bytes (scripts/replay_bundle.py). No change to the analysis. Labels not opened.
