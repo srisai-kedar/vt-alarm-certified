@@ -1,0 +1,20 @@
+{
+ "t_cert": 0.06722653988509619,
+ "n_cal_true_records": 211,
+ "max_misses_allowed": 5,
+ "M_cfg": "{'learning_rate': 0.1, 'max_leaf_nodes': 31, 'max_iter': 300}",
+ "C1_cfg": {
+  "w": 32,
+  "lr": 0.001
+ },
+ "C1_epochs": 16,
+ "cal_auc": {
+  "score_M": 0.9207521684992507,
+  "score_C1": 0.8985079036785345,
+  "score_E": 0.9344543401641938
+ },
+ "cal_false_supp_at_t_cert": 0.5222337125129266,
+ "brule_alarm_miss_cal": 0.08928571428571429,
+ "brule_false_supp_cal": 0.6122026887280249,
+ "t_match": 0.1905506746433023
+}

@@ -124,6 +124,10 @@ N["x_b1_kmax"] = PB["0.01"]["max_misses"]; N["x_b1_min_records"] = 299
 N["x_t_rate_596"] = int(PM["v596s"]["V_rate_bpm_last10s"]); N["x_t_rate_159"] = int(PM["v159l"]["II_rate_bpm_last10s"])
 N["x_time_med_ms"] = int(round(1000*PT["median_total_s"])); N["x_time_p95_ms"] = int(round(1000*PT["p95_total_s"]))
 N["x_time_n"] = PT["n_alarms"]; N["x_model_kb"] = int(round(1000*(PT["model_M_MB"]+PT["model_C1_MB"])))
+AB = json.load(open(D + "posthoc_ablation.json"))   # added 2026-12-22 (A22)
+for m, r in AB.items():
+    N[f"x_abl_{m}_t"] = round(r["t"], 3)
+    for s in "AB": N[f"x_abl_{m}_{s}_k"], N[f"x_abl_{m}_{s}_n"], N[f"x_abl_{m}_{s}_supp"] = r[s]
 json.dump(N, open("numbers.json", "w"), indent=1, default=lambda o: bool(o) if isinstance(o, np.bool_) else int(o))
 
 # Figure 1: false-alarm suppression vs true-alarm miss rate (alarm level), both test sets

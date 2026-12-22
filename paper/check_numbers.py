@@ -27,6 +27,20 @@ for pat in [r"\\V\{[^}]+\}", r"\\cite\{[^}]+\}", r"\\label\{[^}]+\}", r"\\ref\{[
             r"tabular\}\{[^}]+\}", r"\\multicolumn\{\d+\}", r"\\section\*?\{[^}]+\}"]:
     body = re.sub(pat, " ", body)
 WHITE = {
+ '5.6': 'model name in AI disclosure',
+ '0.1': 'M grid lr (run_vt_pilot.py M_GRID); also Set A',
+ '0.80': 'LaTeX column width',
+ '15,': 'M grid leaves',
+ '150,': 'M grid iterations',
+ '20': 'min_samples_leaf (run_vt_pilot.py)',
+ '25': 'MAXEP (vt_cnn.py)',
+ '32,': 'C1 grid width (vt_cnn.py CFGS)',
+ '4.3': 'wfdb 4.3.0',
+ '40': 'ECG band 1-40 Hz (vtfeat.py)',
+ '5,': 'conv kernel (vt_cnn.py)',
+ '9,': 'conv kernel (vt_cnn.py)',
+ '66': 'len(feature_list.json)',
+ '70,977': 'parameter count of FCN(64), counted from the class',
  "10.5281": "DOI prefix of the Zenodo archive (zenodo.org record page), not a result",
  "31": "31-day study (Drew 2014) and 31 GBM leaves (thresholds.json M_cfg)", "300": "GBM iterations (thresholds.json M_cfg)",
  "8": "GBM grid size (run_vt_pilot.py)", "3": "3-fold CV; three conv blocks; up to three alarms per patient (Clifford 2015)",

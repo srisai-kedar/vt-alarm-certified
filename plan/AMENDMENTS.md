@@ -287,3 +287,13 @@ A21 (2026-12-17): POST HOC additions after the confirmatory run. Not registered;
   (c) Timing of the frozen model, one thread, cloud Xeon 2.3 GHz: median 86 ms/alarm (95th pct 148 ms, 100 alarms). Not a device test.
   (d) Wording: "real-time setting" replaced by a statement that all data are retrospective recordings.
   Scripts: explore_post_hoc.py, describe_missed.py, time_model.py; outputs data/posthoc_*.json.
+
+A22 (2026-12-22): STUDY 2 prepared, not yet registered (plan/OSF_PLAN_v5.md).
+  An external critique of paper v6 repeated the main weakness: 89 true alarms, no patient IDs. We found the MIMIC II v2
+  expert-reviewed alarms (open access). Annotation files only were read: 1,415 true / 1,358 false V-TACH alarms, 362
+  records, 200 with a true alarm. No waveform window downloaded, nothing scored.
+  Dry run on VTaC calibration data converted to the MIMIC II format: v1 missed 25/211 patients (5/211 in the original
+  format). Same pipeline refitted on converted VTaC data: t_cert 0.0672, 52.2% of calibration false alarms silenced.
+  Rehearsal on converted VTaC test split (exploratory): fm 1/71 missed, 54.5% false silenced; v1 3/71, 72.2%.
+  Paper v7 (interim): index terms, Table I (settings), Table III (M, C1, E each at its own certified threshold, post hoc),
+  reference 13 completed, acknowledgments and references moved to page 5. Study 1 results unchanged.
