@@ -27,6 +27,7 @@ for pat in [r"\\V\{[^}]+\}", r"\\cite\{[^}]+\}", r"\\label\{[^}]+\}", r"\\ref\{[
             r"tabular\}\{[^}]+\}", r"\\multicolumn\{\d+\}", r"\\section\*?\{[^}]+\}"]:
     body = re.sub(pat, " ", body)
 WHITE = {
+ '362': 'records with a V-TACH annotation (plan v5)', '80': 'recalibration size', '125': 'sampling rate; recalibration size',
  '0.920': 'SL-S4Wave AUC 91.98 on Challenge 2015-VT (arXiv 2606.19888)', '60': 'recalibration size (explore_C.py)', '100': 'recalibration size', '1,000': 'draws (explore_C.py)', '150': 'recalibration size', '7': 'cap',
  '0.3': 'dropout (vt_cnn2.py)',
  '0.79': 'LaTeX width',

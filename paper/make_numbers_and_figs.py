@@ -149,6 +149,13 @@ dq = pd.read_csv(D + "C_predictions.csv", keep_default_na=False); N["C_tp_sil"] 
 for g, q in (("1", "l1"), ("2+", "l2")): u = PC["leads"][g]; N[f"x_C_{q}_k"], N[f"x_C_{q}_n"], N[f"x_C_{q}_pct"], N[f"x_C_{q}_supp"], N[f"x_C_{q}_auc"] = u["missed"], u["patients"], pct(u["miss"]), pct(u["supp"]), round(u["auroc"], 3)
 for g in ("abp", "none"): u = PC["group"][g]; N[f"x_C_{g}_pct"], N[f"x_C_{g}_supp"] = pct(u["miss"]), pct(u["supp"])
 for m in ("60", "100", "150"): N[f"x_C_r{m}_miss_pct"] = pct(PC["recal"][m]["miss"]); N[f"x_C_r{m}_supp_pct"] = pct(PC["recal"][m]["supp"]); N[f"x_C_r{m}_over_pct"] = pct(PC["recal"][m]["over5"]); N[f"x_C_r{m}_allow"] = PC["recal"][m]["allowed"]
+Q = json.load(open(D + "posthoc_C2.json")); u = Q["v1_recertified"]; N["x_rc_k"] = u["k"]; N["x_rc_pct"] = pct(u["miss"]); N["x_rc_lo"], N["x_rc_hi"] = pct(u["ci"][0]), pct(u["ci"][1]); N["x_rc_supp"] = pct(u["supp"])
+N["fc_k"], N["fc_n"] = Q["v1_converted_cal"]["k"], Q["v1_converted_cal"]["n"]; N["x_exp_pct"] = pct(Q["expected_from_cal"]); N["x_top2"] = Q["top2"]; N["x_v1B_k"], N["x_v1B_supp"] = Q["v1_convB"]["k"], pct(Q["v1_convB"]["supp"]); N["x_rh_upper"] = pct(Q["f2_convB_upper"])
+for j, q in enumerate(("1", "m", "7")): N[f"x_a{q}_C"] = pct(Q["C"][j]["alarm"]); N[f"x_c{q}_k"], N[f"x_c{q}_n"] = Q["cal"][j]["missed"], Q["cal"][j]["patients"]
+for k in ("supp_E", "supp_B", "miss_E", "miss_B"): N["x_2l_" + k] = pct(Q["two_lead"][k])
+N["C_v1_supp_lo"], N["C_v1_supp_hi"] = pct(Q["v1_supp_ci"][0]), pct(Q["v1_supp_ci"][1]); N["C_M_k"] = RC["M_alone"]["miss"]["k"]; N["C_M_pct"] = pct(RC["M_alone"]["miss"]["rate"]); N["C_M_supp"] = pct(RC["M_alone"]["false_supp"])
+for m in ("80", "125"): N[f"x_C_r{m}_miss_pct"] = pct(PC["recal"][m]["miss"]); N[f"x_C_r{m}_supp_pct"] = pct(PC["recal"][m]["supp"]); N[f"x_C_r{m}_allow"] = PC["recal"][m]["allowed"]
+for m in ("60", "80", "100", "125", "150"): N[f"x_C_r{m}_over_pct"] = pct(PC["recal"][m]["over5"])
 b = PC["by_true_alarms"]
 for a, q in (("1", "1"), ("2-6", "m"), ("7", "7")): N[f"x_C_b{q}_k"], N[f"x_C_b{q}_n"] = b[a]["missed"], b[a]["patients"]; N[f"x_C_b{q}_pct"] = pct(b[a]["missed"] / b[a]["patients"])
 N["x_C_std_pct"] = pct(PC["standardised"]["miss"]); N["x_C_std_lo"], N["x_C_std_hi"] = pct(PC["standardised"]["lo"]), pct(PC["standardised"]["hi"])
@@ -163,8 +170,8 @@ BLUE, ORANGE, INK, INK2 = "#257de0", "#f47230", "#191919", "#666666"
 plt.rcParams.update({"font.family": "serif", "font.serif": ["Liberation Serif"], "mathtext.fontset": "stix", "font.size": 7.5, "axes.linewidth": 0.6, "pdf.fonttype": 42})
 BL, OR, GR = "#2a78d6", "#eb6834", "#52514e"
 rows = [("Filter 1, VTaC test (B)", N["B_p1_miss_pct"], N["B_p1_ci_lo"], N["B_p1_ci_hi"], OR, "s"), ("Filter 1, Challenge 2015 (A)", N["A_p1_miss_pct"], N["A_p1_ci_lo"], N["A_p1_ci_hi"], OR, "s"),
-        ("Filter 1, MIMIC II (C)", N["C_v1_pct"], N["C_v1_lo"], N["C_v1_hi"], OR, "s"), ("Filter 2, MIMIC II (C)", N["C_p1_pct"], N["C_p1_lo"], N["C_p1_hi"], BL, "o"),
-        ("Filter 1 design, converted*", N["x_fm_pct"], N["x_fm_lo"], N["x_fm_hi"], OR, "s"), ("Filter 2, calibration mix*", N["x_C_std_pct"], N["x_C_std_lo"], N["x_C_std_hi"], BL, "o")]
+        ("Filter 1, MIMIC II (C)", N["C_v1_pct"], N["C_v1_lo"], N["C_v1_hi"], OR, "s"), ("  recertified on converted data*", N["x_rc_pct"], N["x_rc_lo"], N["x_rc_hi"], OR, "s"),
+        ("  and retrained on it*", N["x_fm_pct"], N["x_fm_lo"], N["x_fm_hi"], OR, "s"), ("Filter 2, MIMIC II (C)", N["C_p1_pct"], N["C_p1_lo"], N["C_p1_hi"], BL, "o")]
 _unused = [("  same, calibration alarm mix*", N["x_C_std_pct"], N["x_C_std_lo"], N["x_C_std_hi"], BL, "o")]
 fig, ax = plt.subplots(figsize=(3.45, 1.7))
 for i, (l, m, lo, hi, c, k) in enumerate(rows):

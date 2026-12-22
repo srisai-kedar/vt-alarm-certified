@@ -1,14 +1,43 @@
 {
-  "title": "Certified suppression of false ventricular tachycardia alarms: code, frozen models and results of a pre-registered external test",
-  "upload_type": "software",
-  "description": "Code, frozen model files, result files and the dated amendment log for a pre-registered external test of certified false VT alarm suppression (VTaC v1.0 and PhysioNet/CinC Challenge 2015). Pre-registration: https://osf.io/tdq7j. Raw data are not included; download scripts are.",
-  "creators": [
-    {"name": "Kondavalasa, Srisai Kedar", "affiliation": "Symbiosis Institute of Technology, Hyderabad Campus, Symbiosis International (Deemed University)"},
-    {"name": "Das, Aashrita", "affiliation": "Symbiosis Institute of Technology, Hyderabad Campus, Symbiosis International (Deemed University)"},
-    {"name": "Mallellu, Sai Prashanth", "affiliation": "Symbiosis Institute of Technology, Hyderabad Campus, Symbiosis International (Deemed University)"},
-    {"name": "Aluvalu, Rajanikanth", "affiliation": "Symbiosis Institute of Technology, Hyderabad Campus, Symbiosis International (Deemed University)"}
-  ],
-  "license": "MIT",
-  "keywords": ["ventricular tachycardia", "false alarms", "conformal prediction", "pre-registration", "ICU monitoring"],
-  "related_identifiers": [{"relation": "isSupplementTo", "identifier": "https://osf.io/tdq7j", "scheme": "url"}]
+ "title": "A certified safety limit for ventricular tachycardia alarm filters: code, frozen models and results of two pre-registered external tests",
+ "upload_type": "software",
+ "description": "Code, frozen models, results and the dated decision log for two pre-registered external tests of certified false VT alarm filters (PhysioNet/CinC Challenge 2015 and MIMIC II). Registrations: https://osf.io/tdq7j and https://osf.io/ueka5. Raw data are not included.",
+ "creators": [
+  {
+   "name": "Kondavalasa, Srisai Kedar",
+   "affiliation": "Symbiosis Institute of Technology, Hyderabad Campus, Symbiosis International (Deemed University)"
+  },
+  {
+   "name": "Das, Aashrita",
+   "affiliation": "Symbiosis Institute of Technology, Hyderabad Campus, Symbiosis International (Deemed University)"
+  },
+  {
+   "name": "Mallellu, Sai Prashanth",
+   "affiliation": "Symbiosis Institute of Technology, Hyderabad Campus, Symbiosis International (Deemed University)"
+  },
+  {
+   "name": "Aluvalu, Rajanikanth",
+   "affiliation": "Symbiosis Institute of Technology, Hyderabad Campus, Symbiosis International (Deemed University)"
+  }
+ ],
+ "license": "MIT",
+ "keywords": [
+  "ventricular tachycardia",
+  "false alarms",
+  "conformal prediction",
+  "pre-registration",
+  "ICU monitoring"
+ ],
+ "related_identifiers": [
+  {
+   "relation": "isSupplementTo",
+   "identifier": "https://osf.io/tdq7j",
+   "scheme": "url"
+  },
+  {
+   "relation": "isSupplementTo",
+   "identifier": "https://osf.io/ueka5",
+   "scheme": "url"
+  }
+ ]
 }

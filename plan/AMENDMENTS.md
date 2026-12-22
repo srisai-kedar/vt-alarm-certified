@@ -342,3 +342,9 @@ A29 (2026-12-22): POST HOC on study 2 (not registered): miss rate by number of t
   calibration mix (6.1%, CI 2.8-9.9), local recalibration by number of patients, and results/final_fm (study 1 design refitted on
   converted VTaC, frozen before registration): 18/197 = 9.1% missed, 40.3% of false alarms silenced. Scripts paper/explore_C*.py.
   Paper v8 written around both studies.
+
+A30 (2026-12-22): internal review of the v8 draft (an independent AI reviewer; all registered numbers reproduced). It showed that two
+  explanations were wrong or overstated, and we confirmed both: (1) the number of alarms per patient does not explain the failure
+  (calibration rates would give 2.0%); the reweighted 6.1% of A29 is therefore not used in the paper; (2) most of the effect of format
+  comes from certifying the threshold on converted data (filter 1: 34/197 missed, 50.2% silenced), not from retraining (18/197).
+  25/211 (A22) used the first conversion; with the final one it is 24/211. Script paper/explore_C2.py. No registered result changed.

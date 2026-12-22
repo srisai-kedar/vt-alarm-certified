@@ -1,35 +1,25 @@
-# Certified suppression of false VT alarms: a pre-registered external test
+# A certified safety limit for VT alarm filters: two pre-registered external tests
 
-Pre-registration: https://osf.io/tdq7j (submitted 2026-12-15 23:46 IST, before the 2015 Challenge data were downloaded).
+Code, frozen models, results and the dated decision log.
 
-## What is here
+| | Study 1 | Study 2 |
+|---|---|---|
+| Registration | https://osf.io/tdq7j | https://osf.io/ueka5 |
+| External data | PhysioNet/CinC Challenge 2015 (89 true alarms) | MIMIC II v2 (1,415 true alarms, 197 patients) |
+| Primary result | 2/89 silenced (2.2%): 5% limit not violated, not demonstrated | 24/197 patients missed (12.2%): **5% limit violated** |
 
-| Folder | Content |
-|---|---|
-| `scripts/` | Feature extraction (`vtfeat.py`), certification (`vtcert.py`), CNN, training (`train_final.py`), pilot, download scripts, and the confirmatory script. `confirm_REGISTERED_759bb576.py` is the version named in the registration; `confirm.py` is the version run once after one label-parsing fix (amendment A19). |
-| `results/final/` | Frozen detector (`model_M.joblib`, `model_C1.pt`), thresholds, calibration scores. |
-| `results/confirm/` | Predictions and result file from the single confirmatory run (2026-12-16). |
-| `results/pilot/`, `results/gate/` | Pilot (kill rule not met) and the pre-registered feature gate. |
-| `baselines/plesinger_harness/` | Our wrapper and shims for running the 2015 winning entry in GNU Octave. The entry's own algorithm files are not copied here; get them from the PhysioNet/CinC Challenge 2015 page (fplesinger-210.zip). |
-| `plan/` | Final registered plan (`OSF_PLAN_v4.md`) and the dated amendment log `AMENDMENTS.md` (A1 to A21). |
-| `paper/` | LaTeX source, figures, the script that generates every number in the text, the number checker, and the post hoc analyses added after the confirmatory run (A21). |
-| `SHA256SUMS.txt` | Full SHA-256 of the frozen files. Check with `sha256sum -c SHA256SUMS.txt`. |
+## Folders
+- `plan/`: registered plans (v4, v5) and the amendment log A1 to A30, including failed pilots and corrections.
+- `scripts/`: features, certification, training, downloads. `confirm.py` (study 1) and `confirm_C.py` (study 2) were each run once.
+- `results/final/`: filter 1. `results/final_v2/`: filter 2. `results/final_fm/`: filter 1 design retrained on converted data.
+- `results/confirm/`, `results/confirm_C/`: predictions and results. Files named `posthoc_*` are exploratory.
+- `baselines/plesinger_harness/`: wrapper for the 2015 winner (its own code is on the Challenge 2015 page).
+- `paper/`: LaTeX source, number generator and number checker.
 
-## Data (not included)
-
-Public de-identified datasets with research-use licences, downloaded from PhysioNet:
-VTaC v1.0 (`scripts/download_vtac_dev.py`, `scripts/download_vtac_test.py`) and the PhysioNet/CinC Challenge 2015 training set (`scripts/download_cinc2015.py`).
-
-## Honest summary
-
-On 89 true VT alarms in the 2015 set, 2 were silenced (2.2%, 95% CI 0.3 to 7.9%). The 5% limit was not violated but also not demonstrated (one-sided upper bound 6.9%). The match-to-rule-based target (S2) was not met on set A and was met on VTaC test. The 2015 winner is better on its own training data. See the paper and `plan/AMENDMENTS.md`.
-
-Post hoc analyses (budgets, the two silenced alarms, timing) are exploratory and not part of the registration.
+`SHA256SUMS.txt` and `SHA256SUMS_study2.txt` list the frozen files. Raw data are not included; the scripts download them from PhysioNet.
 
 ## Environment
+Python with numpy 2.2.6, scipy 1.15.3, pandas 2.3.3, scikit-learn 1.6.1, wfdb 4.3.0, torch 2.15.0 (CPU); GNU Octave 8.4.0 with signal 1.4.5.
 
-Python 3.12 with numpy 2.2.6, scipy 1.15.3, pandas 2.3.3, scikit-learn 1.6.1, wfdb 4.3.0, torch 2.15.0 (CPU); GNU Octave 8.4.0 with octave-signal 1.4.5 for the comparator.
-
-## Citation
-
-Archived release v1.0.0: https://doi.org/10.5281/zenodo.25387621
+## Archive
+Study 1 release v1.0.0: https://doi.org/10.5281/zenodo.25387621
