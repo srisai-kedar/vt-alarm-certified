@@ -311,3 +311,8 @@ A24 (2026-12-22): result of the A23 round (fit records, out-of-fold, at 2.2% pat
   E3 49.0% of false alarms silenced -> E3 chosen by the rule. Refit and certified once: t_cert 0.0563976, 70.6% of calibration
   false alarms silenced. Rehearsal on converted VTaC test (exploratory): 1/71 missed, 72.2%. results/final_v2 replaces
   results/final_fm (kept for the record) as the primary model of plan v5. No MIMIC II waveform downloaded.
+
+A25 (2026-12-22): STUDY 2 REGISTERED: https://osf.io/ueka5, 2026-12-22 14:53 IST (09:23:03 UTC), approved and public the same
+  day. A first submission at 14:48 IST (g7km6) failed in OSF's archiving step because the empty file fields were missing
+  from the form; OSF removed it and the same plan text was resubmitted. No file is attached; hashes are in the text and in
+  SHA256SUMS_study2.txt (repository commit e4c08e9). MIMIC II waveforms had not been downloaded at that time.
