@@ -327,3 +327,13 @@ A27 (2026-12-22, before opening labels): step 1 of plan v5. 2,773 alarms, 2,772 
   Score file sha256 50fc998ea4fb1b05899aa997ccb54b69120cb0341aace23b8519272189deb66a.
   The 2015 winner gave no answer on 391 alarms; in a label-free check its own code stops with an indexing error on some
   recordings with a single ECG lead (758 alarms have one lead). As registered, these alarms count as kept for that method.
+
+A28 (2026-12-22): STUDY 2 CONFIRMATORY RESULT (confirm_C.py evaluate, run once). 1,415 true / 1,358 false alarms, 351 patients, 197
+  with a true alarm (some records share a clinical number).
+  P1: 24/197 patients missed = 12.2% (95% CI 8.0-17.6%), p = 5.7e-5 -> LIMIT VIOLATED. All true alarms 27/197 (13.7%); one per
+      patient 9/197 (4.6%).
+  P2: study 1 filter 76/197 = 38.6% missed -> violated. Format-matched minus study 1: -26.4 pp (CI -33.5 to -19.9).
+  S1: 57.7% of false alarms silenced (CI 51.2-64.7%).
+  S2: MET. 84.5% vs 53.6% false alarms silenced (+30.9 pp, CI 25.3-36.3), patient miss 28.4% vs 29.9% (-1.5 pp).
+  AUROC: E 0.846, C2 0.853, Mr 0.770, study 1 model 0.773.
+  S4 local recalibration on half the patients: mean patient miss 1.8% on the other half, 16.7% of false alarms silenced.
