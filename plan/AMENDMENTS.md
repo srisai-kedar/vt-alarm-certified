@@ -297,3 +297,12 @@ A22 (2026-12-22): STUDY 2 prepared, not yet registered (plan/OSF_PLAN_v5.md).
   Rehearsal on converted VTaC test split (exploratory): fm 1/71 missed, 54.5% false silenced; v1 3/71, 72.2%.
   Paper v7 (interim): index terms, Table I (settings), Table III (M, C1, E each at its own certified threshold, post hoc),
   reference 13 completed, acknowledgments and references moved to page 5. Study 1 results unchanged.
+
+A23 (2026-12-22, written before running): one bounded detector round before study 2 is registered.
+  Data: format-converted VTaC FIT records only (70%). Calibration records, VTaC test, set A and MIMIC II are not used to choose.
+  Candidates: E0 = M + C1 (current); E1 = Mr + C1, where Mr = M with the 2015 winner's decision as an extra input;
+  E2 = M + C2; E3 = Mr + C2. C2 = inception-style CNN (kernels 9, 19, 39; 3 residual blocks; shift, gain and channel-drop
+  augmentation), mean of 3 seeds. Equal-weight means of probabilities, as before.
+  Metric: 5-fold record-grouped out-of-fold false alarms silenced at a record-level miss rate of 5/211 (2.4%).
+  Rule: take the best candidate if it beats E0 by at least 3 percentage points, else keep E0. One round, no second look.
+  Then refit on fit records, certify once on the calibration records, and freeze.
