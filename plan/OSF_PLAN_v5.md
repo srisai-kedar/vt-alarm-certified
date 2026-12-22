@@ -18,7 +18,7 @@ We know the results of study 1.
 Format problem found on VTaC only: when the VTaC calibration alarms were converted to the MIMIC II
 format (125 Hz, 8 bit, no PPG), v1 at its frozen threshold missed 25 of 211 patients instead of 5
 (this first check kept every second ECG sample; the final conversion in 3a uses turning points).
-We therefore refitted the same pipeline on converted VTaC data (section 3a). This was decided
+We therefore trained on converted VTaC data and improved the detector once (section 3a). This was decided
 before registration and before any MIMIC II waveform was seen.
 
 ## 3. Data and preparation
@@ -29,17 +29,23 @@ else waveform record). Excluded: alarms with no waveform, and alarms whose 30 s 
 VTaC or 2015 alarm (|r| >= 0.95 within 1 s), reported by count. An alarm with no usable ECG or
 that fails processing counts as kept (not silenced).
 
-## 3a. Format-matched model (primary), frozen in results/final_fm
-Every VTaC train+val alarm is converted (ECG: turning-point choice from each pair of samples;
-other channels: every second sample; steps of 1/64 mV and 0.8 mmHg; PPG removed), then upsampled
-as in section 3. Study 1's training code, split, seed, search grids and certification rule are
-reused without change. Result: AUROC 0.934 on calibration, t_cert = 0.067227 (5 of 211 missed
-allowed, 52.2% of calibration false alarms silenced), t_match = 0.190551 (8.93% of calibration true
-alarms, the share the 2015 winner silences on the converted data). Rehearsal of the full script on
-the converted VTaC test split (already used in study 1, so not confirmatory): 1/71 patients missed,
-54.5% of false alarms silenced; v1 missed 3/71.
+## 3a. Detector v2 (primary), frozen in results/final_v2
+Every VTaC train+val alarm is converted to the MIMIC II format (ECG: turning-point choice from each
+pair of samples; other channels: every second sample; steps of 1/64 mV and 0.8 mmHg; PPG removed)
+and upsampled as in section 3. The fit / calibration split of study 1 is kept (211 calibration
+patients with a true alarm). One bounded detector round was run on the fit records only, with its
+rules logged beforehand (A23): 4 candidates, 5-fold record-grouped cross-validation, metric = false
+alarms silenced at a 2.4% patient miss rate. Current design 27.8%; chosen design (E3) 49.0%.
+E = mean of (Mr) gradient boosting on 66 signal features plus the decision of the 2015 winner, and
+(C2) the mean of 3 inception-style CNNs on 10 s of raw signal. Certified once on the calibration
+records with the study 1 rule: t_cert = 0.0563976 (5 of 211 missed allowed; 70.6% of calibration
+false alarms silenced; AUROC 0.960). t_match = 0.281171 (8.93% of calibration true alarms, the share
+the 2015 winner silences there). Rehearsal on the converted VTaC test split (already used in study 1,
+so not confirmatory): 1/71 patients missed, 72.2% of false alarms silenced.
+Because v2 uses the 2015 winner's decision as one input, S2 asks whether v2 improves on it, not
+whether two independent methods differ.
 
-## 4. Endpoints (format-matched E at t_cert = 0.067227 unless stated)
+## 4. Endpoints (v2 score E at t_cert = 0.0563976 unless stated)
 P1 (primary): share of patients with a true alarm who have at least one silenced. At most 7 true
   alarms per patient are used (random, seed 20261222), 7 being the largest number per record in
   the calibration data. Exact binomial test of H0: rate <= 5% at 0.05 (violated); one-sided 95%
@@ -53,7 +59,7 @@ S2: E at t_match against the 2015 winner (unchanged code). Neither was developed
   these data. Met if one-sided bootstrap p < 0.05 for more false alarms silenced and the patient
   miss rate is at most 2 percentage points higher.
 Descriptive: P1 with all true alarms and with one per patient; M alone at its own certified
-  threshold; AUROC of M, C1 and E; S4, local recalibration: certify on a random half of the
+  threshold; AUROC of Mr, C2, E and v1; S4, local recalibration: certify on a random half of the
   patients, test on the other half, 500 splits.
 
 ## 5. Procedure
@@ -69,15 +75,23 @@ so a failure could come from signal quality as well as site. VTaC names no hospi
 hospitals cannot be excluded; the waveform match only finds shared alarms. True alarms are more
 common here (51%) than in VTaC (29%).
 
-## 7. Frozen files (sha256)
+## 7. Frozen files (sha256), at github.com/srisai-kedar/vt-alarm-certified
 9112df484b0a59f15f30be8b20faa45d6108614d3ee33aa3675825d923ac8ae8  scripts/download_mimic2.py
-51e543f69572fa372d8f80180bd390bc15395779234cea94928f6578e205185c  scripts/confirm_C.py
+b1b2dd43cc45283fe1df5372b8c3e9ac7d1a03c5b7695022cd08c5693b093b3f  scripts/confirm_C.py
 ada89328e92170c3aa41dd63379bb8b2f210d6d272aa303f04ad755ceeac9e30  scripts/train_format_matched.py
-67da1475b7e89a761c5f6b97e5cb5e4683d27de5089aa3d823ba102d1b3020d1  scripts/match_threshold_fm.py
-5ba38bae1bfd6f583800a890ac0ae156a216cbbfa66a766d366a2f8b43735356  results/final_fm/model_M.joblib
-f1a7a9e407618f21ca7db9fe8351e45b6aa7a62c2f00676bd92f8acec94afc2a  results/final_fm/model_C1.pt
-35e51703881f361066fc817e1e9e88b22ad03f31b8db6b367f25e5bc77518982  results/final_fm/thresholds.json
-a7ba2d01d811ebeea0a2ac2fe2d332b84b8a47c0a855c2a603ae0cc005ba505c  results/final_fm/calib_scores.csv
+74d21ab9b0502338f239c4d6cd62199d042cb9ce46c10b52175f59cbb6028600  scripts/detector_round.py
+765b6d0ee503eddd0f5fe4eacb57bdb39a2d751f5c74be3d823548cbfd624bdf  scripts/finalize_detector.py
+8ffec31811a0e6e3d94a5cf93cd86471f026a8a3038c749c47a93d6502b538fb  scripts/vt_cnn2.py
+e43f501d01de57c64bcfc9fc3dbca849104626cb7813b76441c6fa5e4766257e  scripts/vt_cnn_data.py
+d23dde9a88285da9afb5efafb67a9191dac096496f77b49d3e2e615ca3f768a6  scripts/vtfeat.py
+d53fc502e79ea2f963cb6dd9fbbb56557ed501dcefe0679e9e8b374f5ce1982f  scripts/vtcert.py
+3e46cc70420832edd83c66b7f8d9aefb7dced41414cc602b3b9e29ee86f9d2a3  results/final_v2/model_M.joblib
+7c5045a1eacfd14ffd002d5d25329449dddf72b82f9a648554d876d5b528cdd2  results/final_v2/model_C2_0.pt
+8601a5bcfc03a86b1d2b86159d3de0894cea2a61aa9983133e783b353eaf4204  results/final_v2/model_C2_1.pt
+6a8878b4a4718a63892417ad230a6b33db8541cad20edabca0c9bb7b8af9d8b9  results/final_v2/model_C2_2.pt
+6f9ae08fbe94aeb757610a5a771242336f3441917b157c72dd1098900128f0d1  results/final_v2/thresholds.json
+cc4b3bb12717ba12eb8089dca0785d8da880182802cd5aa1381aa10858633c57  results/final_v2/feature_list.json
+001b1ab6016dfb4d12513497a3ae9cd83b01a5eb15844829356876ae3960e3ec  results/final_v2/calib_scores.csv
 9545d626ffd6e339bbd580f5c37cf0bbed505e50cec9c457fbd716d75de1bbcd  results/final/model_M.joblib
 551a100462156457a544125e8d7016ee70899763e226a5415890b761121c84f4  results/final/model_C1.pt
 b9a0090c5b88a7cdc59fb3952b974ded82962e8cbd0e7960f5ed0eb95e31fd30  results/final/thresholds.json

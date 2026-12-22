@@ -1,4 +1,4 @@
-"""Plan v5, study 2: set C = MIMIC II VT alarms. Primary: format-matched model (results/final_fm).
+"""Plan v5, study 2: set C = MIMIC II VT alarms. Primary: format-matched detector v2 (results/final_v2, A23).
 Secondary: the frozen v1.0.0 model and threshold of study 1 (results/final), columns *_v1.
 Step 1 (no labels):  python scripts/confirm_C.py score <brule_dir>
 Step 2 (run once):   python scripts/confirm_C.py evaluate
@@ -10,7 +10,7 @@ from scipy.stats import binom, beta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vtcert as C
 SEED, CAP, B = 20261222, 7, 2000
-FIN, FM, OUT = "results/final", "results/final_fm", os.environ.get("OUT_C", "results/confirm_C")
+FIN, FM, OUT = "results/final", "results/final_v2", os.environ.get("OUT_C", "results/confirm_C")
 RAW, META, PREP = [os.environ.get(k, v) for k, v in (("RAW_C", "data/mimic2_vt"), ("META_C", "data/mimic2_meta"), ("PREP_C", "data/mimic2_250"))]
 ECG = {"I", "II", "III", "AVR", "AVL", "AVF", "V", "V1", "V2", "V3", "V4", "V5", "V6", "MCL", "MCL1"}
 
@@ -52,7 +52,7 @@ def duplicates(evs, thr=0.95, lag=25):
     return hit, len(kr)
 
 def score(brdir):
-    import torch, joblib, vtfeat as V, vt_cnn as N, vt_cnn_data as D
+    import torch, joblib, vtfeat as V, vt_cnn as N, vt_cnn2 as N2, vt_cnn_data as D
     os.makedirs(OUT, exist_ok=True); os.makedirs(PREP, exist_ok=True)
     feats = json.load(open(f"{FIN}/feature_list.json"))
     df = pd.read_csv(f"{META}/events.csv"); ok = [e for e in df.event if os.path.exists(f"{RAW}/{e}.npz") and prep(f"{RAW}/{e}.npz", f"{PREP}/{e}.npz")]
@@ -64,22 +64,24 @@ def score(brdir):
     F = pd.DataFrame(rows); F["group_code"] = F.group.map({"abp": 0, "ppg": 1, "none": 2})
     for c in feats:
         if c not in F: F[c] = np.nan
-    X = np.stack([D.one((e, PREP)) for e in F.event]); SC = []
-    for d, tag in ((FM, ""), (FIN, "_v1")):
-        M = joblib.load(f"{d}/model_M.joblib"); ck = torch.load(f"{d}/model_C1.pt"); net = N.FCN(ck["cfg"]["w"]); net.load_state_dict(ck["state"]); net.eval()
-        F["score_M" + tag] = M.predict_proba(F[feats].values.astype(float))[:, 1]; F["score_C1" + tag] = N.predict(net, X)
-        F["score_E" + tag] = (F["score_M" + tag] + F["score_C1" + tag]) / 2; SC += [k + tag for k in ("score_M", "score_C1", "score_E")]
-    no_ecg = F.n_ecg == 0
-    F.loc[no_ecg, SC] = np.inf          # no usable ECG: alarm kept
-    df = df.merge(F[["event", "group", "n_ecg"] + SC], on="event", how="left")
-    for c in SC: df[c] = df[c].fillna(np.inf)
-    df["scored"] = np.isfinite(df.score_E).astype(int)
     tmp = tempfile.mkdtemp(); br = os.path.abspath(brdir)
     subprocess.run([sys.executable, f"{br}/brule_export_v2.py", PREP, f"{tmp}/mat"], check=True)
     open(f"{tmp}/list.txt", "w").write("\n".join(e for e in ok if os.path.exists(f"{tmp}/mat/{e}.mat")) + "\n")
     m = open(f"{br}/run_brule.m").read().replace("addpath([pwd '/code']);", f"addpath('{br}/code');"); open(f"{tmp}/run_brule.m", "w").write(m)
     subprocess.run(["octave-cli", "-q", "--eval", "listfile='list.txt'; run_brule"], cwd=tmp, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     a = pd.read_csv(f"{tmp}/answers.txt", header=None, names=["event", "alarm"]); shutil.rmtree(tmp)
+    F["brule"] = F.event.map(a.drop_duplicates("event").set_index("event").alarm).astype(float); use = json.load(open(f"{FM}/feature_list.json"))
+    X = np.stack([D.one((e, PREP)) for e in F.event]); M = joblib.load(f"{FM}/model_M.joblib"); F["score_M"] = M.predict_proba(F[use].values.astype(float))[:, 1]; F["score_C"] = 0.0
+    for k in range(3):
+        net = N2.Net(); net.load_state_dict(torch.load(f"{FM}/model_C2_{k}.pt")); F["score_C"] += N2.predict(net, X) / 3
+    F["score_E"] = (F.score_M + F.score_C) / 2
+    M = joblib.load(f"{FIN}/model_M.joblib"); ck = torch.load(f"{FIN}/model_C1.pt"); net = N.FCN(ck["cfg"]["w"]); net.load_state_dict(ck["state"])
+    F["score_E_v1"] = (M.predict_proba(F[feats].values.astype(float))[:, 1] + N.predict(net, X)) / 2; SC = ["score_M", "score_C", "score_E", "score_E_v1"]
+    no_ecg = F.n_ecg == 0
+    F.loc[no_ecg, SC] = np.inf          # no usable ECG: alarm kept
+    df = df.merge(F[["event", "group", "n_ecg"] + SC], on="event", how="left")
+    for c in SC: df[c] = df[c].fillna(np.inf)
+    df["scored"] = np.isfinite(df.score_E).astype(int)
     df = df.merge(a.drop_duplicates("event"), on="event", how="left"); crash = int(df.alarm.isna().sum()); df["supp_B"] = 1 - df.alarm.fillna(1).astype(int)
     hit, nref = duplicates(ok); df["dup_of"] = df.event.map(hit).fillna("")
     df.drop(columns="alarm").to_csv(f"{OUT}/C_scores_unlabelled.csv", index=False)

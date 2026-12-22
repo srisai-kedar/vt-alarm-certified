@@ -306,3 +306,8 @@ A23 (2026-12-22, written before running): one bounded detector round before stud
   Metric: 5-fold record-grouped out-of-fold false alarms silenced at a record-level miss rate of 5/211 (2.4%).
   Rule: take the best candidate if it beats E0 by at least 3 percentage points, else keep E0. One round, no second look.
   Then refit on fit records, certify once on the calibration records, and freeze.
+
+A24 (2026-12-22): result of the A23 round (fit records, out-of-fold, at 2.2% patient miss): E0 27.8%, E1 27.3%, E2 48.4%,
+  E3 49.0% of false alarms silenced -> E3 chosen by the rule. Refit and certified once: t_cert 0.0563976, 70.6% of calibration
+  false alarms silenced. Rehearsal on converted VTaC test (exploratory): 1/71 missed, 72.2%. results/final_v2 replaces
+  results/final_fm (kept for the record) as the primary model of plan v5. No MIMIC II waveform downloaded.

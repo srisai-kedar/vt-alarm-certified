@@ -1,0 +1,16 @@
+{
+ "candidate": "E3",
+ "t_cert": 0.056397642497114625,
+ "t_match": 0.28117104315281305,
+ "t_cert_M": 0.00039124354542908937,
+ "n_cal_true_records": 211,
+ "max_misses_allowed": 5,
+ "brule_alarm_miss_cal": 0.08928571428571429,
+ "brule_false_supp_cal": 0.6122026887280249,
+ "cal_false_supp_at_t_cert": 0.7063081695966908,
+ "cal_auc": {
+  "score_M": 0.9291544435768102,
+  "score_C": 0.9546329907350737,
+  "score_E": 0.9595318996264484
+ }
+}
